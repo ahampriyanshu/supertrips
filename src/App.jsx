@@ -510,14 +510,59 @@ export default function App({ initialPath, initialHash = "", initialState = null
   }, [route.name, route.path, route.value]);
   const tripCardPreviewCount = 8;
 
+  // Remember the home page scroll position so Back to Home returns
+  // to where the reader left, instead of always landing at the top.
+  useEffect(() => {
+    if (typeof window === "undefined" || route.name !== "home") return undefined;
+
+    const KEY = "supertrips:homeScroll";
+    let rafId = null;
+    const save = () => {
+      try {
+        sessionStorage.setItem(KEY, String(window.scrollY));
+      } catch {
+        // session storage unavailable; scroll restoration simply will not persist
+      }
+    };
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          save();
+        });
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      // Do not save here: by cleanup time the next page has replaced the
+      // home DOM and the browser has already clamped scrollY to 0.
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [route.name]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     if (route.name === "route") return;
 
     if (!route.hash) {
+      if (route.name === "home") {
+        let saved = 0;
+        try {
+          saved = Number(sessionStorage.getItem("supertrips:homeScroll")) || 0;
+        } catch {
+          saved = 0;
+        }
+        if (saved > 0) {
+          requestAnimationFrame(() => window.scrollTo(0, saved));
+          const retry = setTimeout(() => window.scrollTo(0, saved), 300);
+          return () => clearTimeout(retry);
+        }
+      }
       window.scrollTo(0, 0);
-      return;
+      return undefined;
     }
 
     requestAnimationFrame(() => {
