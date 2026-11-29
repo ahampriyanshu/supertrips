@@ -222,6 +222,7 @@ function buildRoutes() {
     });
   });
 
+
   routes.push({
     path: '/temples',
     type: 'temples',

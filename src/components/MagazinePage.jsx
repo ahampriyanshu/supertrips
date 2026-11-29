@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import '../Magazine.css';
-import { getMagazine, TEMPLE_CIRCUITS } from '../magazineData.js';
+import { getMagazine } from '../magazineData.js';
 import { navigateTo } from '../nav.js';
 
 const MagazineMapModal = lazy(() => import('./MagazineMapModal.jsx'));
@@ -28,10 +28,7 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
   const [mapOpen, setMapOpen] = useState(false);
 
   const lastPropMonumentIdRef = useRef(monumentId);
-  const animRef = useRef(null);
-  const turbulenceRef = useRef(null);
-  const maskCircleRef = useRef(null);
-  const incomingPlateRef = useRef(null);
+  const transitionTimerRef = useRef(null);
 
   // Animated Follower Cursor Engine
   const cursorRef = useRef(null);
@@ -39,7 +36,7 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
   const currentPos = useRef({ x: -100, y: -100 });
   const [cursorVisible, setCursorVisible] = useState(false);
   const [cursorDown, setCursorDown] = useState(false);
-  const [cursorState, setCursorState] = useState('default'); // 'default' | 'prev' | 'next' | 'read-more' | 'view-map' | 'progress' | 'back-home'
+  const [cursorState, setCursorState] = useState('default'); // 'default' | 'prev' | 'next' | 'read-more' | 'progress' | 'back-home'
 
   useEffect(() => {
     // Only active on fine-pointer devices (desktop mouse/trackpad)
@@ -52,8 +49,8 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
       const target = mousePos.current;
       const cur = currentPos.current;
 
-      cur.x += (target.x - cur.x) * 0.22;
-      cur.y += (target.y - cur.y) * 0.22;
+      cur.x += (target.x - cur.x) * 0.16;
+      cur.y += (target.y - cur.y) * 0.16;
 
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0)`;
@@ -91,29 +88,28 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
     };
   }, [cursorVisible, mapOpen]);
 
-  // Clean up running animation frames on unmount
+  // Clean up the pending transition timer on unmount
   useEffect(() => {
     return () => {
-      if (animRef.current) cancelAnimationFrame(animRef.current);
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     };
   }, []);
 
   const currentEntry = entries[currentIndex] || entries[0];
   const outgoingEntry = outgoingIndex !== null ? entries[outgoingIndex] : null;
 
-  // Harry Potter Magical Map Ink Disclosure Transition:
-  // - Interruptible & zero lockout: user can navigate fluidly at any time
-  // - Incoming painting is disclosed from underneath, pops up from background and occupies full screen
-  // - Organic randomized origin and fractal noise seed on every transition
-  const goTo = useCallback((targetIndex, dir = 1) => {
+  // Wet-paint dry-in transition:
+  // - The outgoing painting softens and dissolves underneath
+  // - The incoming painting arrives washed and out of focus, then dries sharp
+  // - Interruptible: a new navigation simply replaces the pending settle timer
+  const goTo = useCallback((targetIndex) => {
     const cur = currentIndexRef.current;
     if (targetIndex < 0 || targetIndex >= entries.length) return;
     if (targetIndex === cur) return;
 
-    // Interrupt previous animation immediately if active
-    if (animRef.current) {
-      cancelAnimationFrame(animRef.current);
-      animRef.current = null;
+    if (transitionTimerRef.current) {
+      clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
     }
 
     const previousIndex = cur;
@@ -130,76 +126,11 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
     setCurrentIndex(targetIndex);
     setIsTransitioning(true);
 
-    // Randomize organic origin & fractal noise seed for unique magic ink disclosure
-    const rx = dir > 0 ? (44 + Math.random() * 22) : (34 + Math.random() * 22);
-    const ry = 38 + Math.random() * 24;
-    const randomSeed = Math.floor(Math.random() * 999) + 1;
-    const randomFreq = (0.024 + Math.random() * 0.008).toFixed(4);
-
-    if (turbulenceRef.current) {
-      turbulenceRef.current.setAttribute('seed', String(randomSeed));
-      turbulenceRef.current.setAttribute('baseFrequency', String(randomFreq));
-    }
-
-    if (maskCircleRef.current) {
-      maskCircleRef.current.setAttribute('cx', `${rx}%`);
-      maskCircleRef.current.setAttribute('cy', `${ry}%`);
-      maskCircleRef.current.setAttribute('r', '0');
-    }
-
-    // Calculate exact corner geometry so the disclosure sweeps cleanly past all 4 corners
-    const w = typeof window !== 'undefined' ? window.innerWidth : 1440;
-    const h = typeof window !== 'undefined' ? window.innerHeight : 900;
-    const cx_px = (rx / 100) * w;
-    const cy_px = (ry / 100) * h;
-
-    const dTL = Math.hypot(cx_px, cy_px);
-    const dTR = Math.hypot(w - cx_px, cy_px);
-    const dBL = Math.hypot(cx_px, h - cy_px);
-    const dBR = Math.hypot(w - cx_px, h - cy_px);
-    const maxCornerDist = Math.max(dTL, dTR, dBL, dBR);
-
-    // Target radius ensures the rough displacement boundary sweeps briskly past the furthest corner
-    // without decelerating inside the viewport
-    const targetRadius = maxCornerDist * 1.22 + 90;
-
-    const duration = 480; // ms: crisp, fluid, zero stalling in last quadrant
-    let startTime = null;
-
-    const animate = (timestamp) => {
-      if (!startTime) startTime = timestamp;
-      const elapsed = timestamp - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-
-      // Fast organic emergence: sweeps across the furthest corner by ~70% progress with high momentum
-      const ease = 1 - Math.pow(1 - progress, 2.2);
-      const currentRadius = ease * targetRadius;
-
-      if (maskCircleRef.current) {
-        maskCircleRef.current.setAttribute('r', String(currentRadius));
-      }
-
-      // Pop-up from background: rises smoothly from 0.96 scale to 1.00 full screen
-      if (incomingPlateRef.current) {
-        const scaleEase = 1 - Math.pow(1 - progress, 2);
-        const scale = 0.96 + 0.04 * scaleEase;
-        incomingPlateRef.current.style.transform = `scale(${scale})`;
-      }
-
-      if (progress < 1) {
-        animRef.current = requestAnimationFrame(animate);
-      } else {
-        // Transition complete: settle into idle state
-        setIsTransitioning(false);
-        setOutgoingIndex(null);
-        animRef.current = null;
-        if (incomingPlateRef.current) {
-          incomingPlateRef.current.style.transform = 'scale(1)';
-        }
-      }
-    };
-
-    animRef.current = requestAnimationFrame(animate);
+    transitionTimerRef.current = setTimeout(() => {
+      setIsTransitioning(false);
+      setOutgoingIndex(null);
+      transitionTimerRef.current = null;
+    }, 720);
   }, [entries, topic]);
 
   // Sync index if monumentId prop changes externally from parent
@@ -290,11 +221,10 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
   }, [currentEntry, magazine, topic]);
 
   const themeClass = `magazine-theme-${currentEntry.theme || 'warm-stone'}`;
-  const quadrantClass = `magazine-quadrant--${currentEntry.textQuadrant || 'top-left'}`;
 
   return (
     <article className={`magazine-page ${themeClass}`} aria-labelledby="magazine-monument-title">
-      {/* Invisible Back to Home Hit Zone (Top-Left) */}
+      {/* Invisible Back to Home Hit Zone (Top Strip) */}
       <div
         className="magazine-back-home-zone"
         onClick={(e) => {
@@ -314,114 +244,47 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
         }}
       />
 
-      {/* Floating Circuit / Subset Navigation (Temples Series) */}
-      {(topic === 'temples' || topic === 'temple') && (
-        <nav className="magazine-circuit-nav" aria-label="Temples circuits navigation">
-          {TEMPLE_CIRCUITS.map((c) => {
-            const isCircuitActive = currentEntry.circuit === c.title;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                className={`magazine-circuit-pill ${isCircuitActive ? 'is-active' : ''}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const targetIdx = entries.findIndex((ent) => ent.id === c.entries[0].id);
-                  if (targetIdx >= 0 && targetIdx !== currentIndex) {
-                    goTo(targetIdx, targetIdx > currentIndex ? 1 : -1);
-                  }
-                }}
-              >
-                {c.title.replace('Temples of the ', '')}
-              </button>
-            );
-          })}
-        </nav>
-      )}
-
-      {/* SVG Definitions for Harry Potter Magical Ink Disclosure Mask */}
-      <svg
-        className="magazine-magic-defs"
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          overflow: 'hidden',
-          pointerEvents: 'none',
-          zIndex: -1,
-        }}
-      >
-        <defs>
-          <filter
-            id="mag-ink-displace"
-            x="-20%"
-            y="-20%"
-            width="140%"
-            height="140%"
-            filterUnits="userSpaceOnUse"
-          >
-            <feTurbulence
-              ref={turbulenceRef}
-              type="fractalNoise"
-              baseFrequency="0.024"
-              numOctaves="3"
-              seed="1"
-              result="noise"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="noise"
-              scale="55"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="displaced"
-            />
-            <feGaussianBlur in="displaced" stdDeviation="1.5" />
-          </filter>
-
-          <mask id="mag-disclosure-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse">
-            <rect width="100%" height="100%" fill="black" />
-            <circle
-              ref={maskCircleRef}
-              className="magazine-mask-circle"
-              cx="50%"
-              cy="50%"
-              r="0"
-            />
-          </mask>
-        </defs>
-      </svg>
-
       {/* Full-bleed illustration stage */}
       <div className="magazine-stage" aria-hidden="true">
-        {/* Outgoing Fort Painting: remains underneath until disclosed */}
+        {/* Outgoing Painting: softens and dissolves underneath */}
         {outgoingEntry && (
-          <div className="magazine-plate magazine-plate--outgoing">
-            <img
-              src={outgoingEntry.artworkUrl}
-              alt=""
-              className="magazine-painting-img"
-            />
+          <div key={`plate-outgoing-${outgoingEntry.id}`} className="magazine-plate magazine-plate--outgoing">
+            {outgoingEntry.artworkUrl ? (
+              <img
+                src={outgoingEntry.artworkUrl}
+                alt=""
+                className="magazine-painting-img"
+              />
+            ) : (
+              <div className="magazine-painting-dummy" aria-hidden="true" />
+            )}
           </div>
         )}
 
-        {/* Incoming / Active Fort Painting: pops up from background and occupies screen */}
+        {/* Incoming / Active Painting: arrives wet and washed, then dries sharp */}
         <div
-          ref={incomingPlateRef}
+          key={`plate-incoming-${currentEntry.id}`}
           className={`magazine-plate magazine-plate--incoming ${
-            isTransitioning ? 'magazine-plate--disclosing' : 'magazine-plate--settled'
+            isTransitioning ? 'magazine-plate--drying' : 'magazine-plate--settled'
           }`}
         >
-          <img
-            src={currentEntry.artworkUrl}
-            alt={`${currentEntry.monument} in ${currentEntry.location}`}
-            className="magazine-painting-img"
-            loading="eager"
-            decoding="async"
-          />
+          {currentEntry.artworkUrl ? (
+            <img
+              src={currentEntry.artworkUrl}
+              alt={`${currentEntry.monument} in ${currentEntry.location}`}
+              className="magazine-painting-img"
+              loading="eager"
+              decoding="async"
+            />
+          ) : (
+            <div className="magazine-painting-dummy" aria-hidden="true">
+              <div className="magazine-dummy-content">
+                <span className="magazine-dummy-monument">{currentEntry.monument}</span>
+                <span className="magazine-dummy-location">{currentEntry.location}</span>
+                <span className="magazine-dummy-note">Architectural Monograph Plate • In Preparation</span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Cold-press cotton rag paper tooth ground overlay */}
@@ -429,11 +292,11 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
       </div>
 
       {/* Editorial Content: Title, Location & 2-3 Line Description */}
-      {/* Outgoing Text Block: smoothly dissolves in its original quadrant without blinking */}
+      {/* Outgoing Text Block: smoothly dissolves in place without blinking */}
       {isTransitioning && outgoingEntry && (
         <section
           key={`text-outgoing-${outgoingEntry.id}`}
-          className={`magazine-quadrant-text magazine-quadrant--${outgoingEntry.textQuadrant || 'top-left'} magazine-theme-${outgoingEntry.theme || 'warm-stone'} magazine-text--outgoing`}
+          className={`magazine-quadrant-text magazine-theme-${outgoingEntry.theme || 'warm-stone'} magazine-text--outgoing`}
           aria-hidden="true"
         >
           <h1 className="magazine-title">{outgoingEntry.monument}</h1>
@@ -442,19 +305,13 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
         </section>
       )}
 
-      {/* Active / Incoming Text Block: emerges smoothly in its proper quadrant with zero flash */}
+      {/* Active / Incoming Text Block: one consistent caption plate, same place on every spread */}
       <section
         key={`text-active-${currentEntry.id}`}
-        className={`magazine-quadrant-text ${quadrantClass} ${
+        className={`magazine-quadrant-text ${
           isTransitioning ? 'magazine-text--incoming' : 'magazine-text--settled'
         }`}
       >
-        {currentEntry.circuit && (
-          <div className="magazine-circuit-badge">
-            <span className="magazine-circuit-kicker">{currentEntry.circuit}</span>
-          </div>
-        )}
-
         <h1 id="magazine-monument-title" className="magazine-title">
           {currentEntry.monument}
         </h1>
@@ -463,29 +320,35 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
           {currentEntry.location}
         </p>
 
-        {/* Description part: hovering prompts 'Read more' cursor and opens Wikipedia in new tab */}
-        <a
-          href={currentEntry.wikipediaUrl || `https://en.wikipedia.org/wiki/${encodeURIComponent(currentEntry.monument.replace(/ /g, '_'))}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        {/* Description part: hovering prompts 'Read more' cursor and clicking opens the modal */}
+        <div
           className="magazine-paragraph-link"
+          onClick={() => setMapOpen(true)}
           onMouseEnter={() => setCursorState('read-more')}
           onMouseLeave={() => setCursorState('default')}
-          aria-label={`Read more about ${currentEntry.monument} on Wikipedia (opens in a new tab)`}
+          aria-label={`Read more about ${currentEntry.monument}`}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setMapOpen(true);
+            }
+          }}
         >
           <p className="magazine-paragraph">
             {currentEntry.paragraph}
           </p>
-        </a>
+        </div>
       </section>
 
-      {/* Center Stage Zone: Hovering prompts 'View on map' and clicking opens interactive map modal */}
+      {/* Center Stage Zone: always 'Read more', clicking opens the modal */}
       <div
         className="magazine-center-stage"
         onClick={() => setMapOpen(true)}
-        onMouseEnter={() => setCursorState('view-map')}
+        onMouseEnter={() => setCursorState('read-more')}
         onMouseLeave={() => setCursorState('default')}
-        aria-label={`View map for ${currentEntry.monument}`}
+        aria-label={`Read more about ${currentEntry.monument}`}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
@@ -588,48 +451,19 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
               </svg>
             )}
 
-            {cursorState === 'view-map' && (
-              <span className="magazine-cursor-badge magazine-cursor-badge--map">
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
-                  <line x1="9" y1="3" x2="9" y2="18" />
-                  <line x1="15" y1="6" x2="15" y2="21" />
-                </svg>
-                <span>View on map</span>
-              </span>
-            )}
-
             {cursorState === 'back-home' && (
-              <span className="magazine-cursor-badge magazine-cursor-badge--back">
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="19" y1="12" x2="5" y2="12" />
-                  <polyline points="12 19 5 12 12 5" />
-                </svg>
-                <span>Back to home</span>
+              <span className="magazine-cursor-circle-text">
+                Back
+                <br />
+                to home
               </span>
             )}
 
             {cursorState === 'read-more' && (
-              <span className="magazine-cursor-readmore">
-                Read more <span className="magazine-cursor-arrow">↗</span>
+              <span className="magazine-cursor-circle-text">
+                Read
+                <br />
+                more
               </span>
             )}
 

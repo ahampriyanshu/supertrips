@@ -19,11 +19,7 @@ import { getTripDuration } from "./tripDuration.js";
 import { getFindHref, getFindSelection, getLegacyFindHref } from "./findRoutes.js";
 import MagazinePage from "./components/MagazinePage.jsx";
 import { ADDITIONAL_MONOGRAPH_SLUGS, MONOGRAPH_ALIASES } from "./magazineData.js";
-import FortsSection from "./components/FortsSection.jsx";
-import PalacesSection from "./components/PalacesSection.jsx";
-import TombsSection from "./components/TombsSection.jsx";
-import TemplesSection from "./components/TemplesSection.jsx";
-import MonographSeriesSections from "./components/MonographSection.jsx";
+import HomeMagazineSections from "./components/HomeMagazineSections.jsx";
 
 const journeyCities = TRIPS.flatMap(trip => trip.cities);
 const journeyStats = [
@@ -650,15 +646,7 @@ export default function App({ initialPath, initialHash = "", initialState = null
           </div>
         </section>
 
-        <FortsSection />
-
-        <PalacesSection />
-
-        <TombsSection />
-
-        <TemplesSection />
-
-        <MonographSeriesSections />
+        <HomeMagazineSections />
 
         <CityCollection />
 

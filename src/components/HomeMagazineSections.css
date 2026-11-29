@@ -1,0 +1,29 @@
+/* ==========================================================================
+   Home Sections: A section is a list of lists.
+   Just the section heading — no supertitle, no description, no tags,
+   no divider. Each list inside keeps the common list format.
+   ========================================================================== */
+
+.app-home-section {
+  padding-top: 18px;
+}
+
+.app-home-section-head {
+  width: min(1120px, calc(100% - 96px));
+  margin-inline: auto;
+  padding-top: 30px;
+}
+
+.app-home-section-title {
+  font: 400 clamp(36px, 4.2vw, 50px)/1.1 var(--font-brand, Georgia, serif);
+  letter-spacing: -1px;
+  color: var(--color-text, #34463c);
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .app-home-section-head {
+    width: calc(100% - 40px);
+    padding-top: 22px;
+  }
+}

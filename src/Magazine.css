@@ -3,7 +3,7 @@
    Fine Art Wet-on-Wet Liquid Watercolor Transition Engine
    1. The paper substrate stays 100% pinned (zero sliding).
    2. Outgoing painting softens into clean water wash & dissolves into the paper grain.
-   3. New fort arrives as rich, wet liquid watercolor paint blooming from the monument focal point.
+   3. New painting arrives washed and unfocused, then dries into sharpness and full colour.
    4. Paint settles, fine architectural lines sharpen, and typography dries into negative space.
    Zero severed cutouts. Zero collision artifacts. Pure watercolor physicality.
    ========================================================================== */
@@ -355,52 +355,137 @@
   pointer-events: none;
 }
 
-/* ==========================================================================
-   HARRY POTTER MAGICAL INK DISCLOSURE TRANSITION ENGINE
-   Content disclosed from underneath with organic liquid watercolor ink bloom
-   ========================================================================== */
-.magazine-mask-circle {
-  filter: url(#mag-ink-displace);
-  fill: #ffffff;
+.magazine-painting-dummy {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #f6f1e8 0%, #ebe2d2 100%);
+  user-select: none;
+  pointer-events: none;
 }
 
+.magazine-dummy-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 42px 36px;
+  border: 1px dashed rgba(60, 45, 30, 0.28);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 12px 32px rgba(40, 28, 18, 0.06);
+  max-width: min(520px, calc(100vw - 48px));
+  margin: 0 auto;
+}
+
+.magazine-dummy-monument {
+  font-family: var(--font-brand, Georgia, serif);
+  font-size: clamp(20px, 3vw, 28px);
+  color: #382c20;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.magazine-dummy-location {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #8c5b46;
+}
+
+.magazine-dummy-note {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #726b61;
+  background: rgba(60, 45, 30, 0.06);
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+   Wet-Paint Dry-In Transition
+   The old painting softens and dissolves underneath while the new one
+   arrives washed and unfocused, then dries into full sharpness and colour.
+   No masks, no noise, no effects filters — just paint settling on paper.
+   ========================================================================== */
 .magazine-plate--outgoing {
   z-index: 1;
+  animation: magazinePaintDissolve 700ms cubic-bezier(0.33, 0, 0.67, 1) both;
+}
+
+@keyframes magazinePaintDissolve {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0) saturate(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.015);
+    filter: blur(6px) saturate(0.7);
+  }
 }
 
 .magazine-plate--incoming {
   z-index: 2;
   transform-origin: center center;
-  will-change: transform;
 }
 
-.magazine-plate--disclosing {
-  mask: url(#mag-disclosure-mask);
-  -webkit-mask: url(#mag-disclosure-mask);
+.magazine-plate--drying {
+  animation: magazinePaintDry 700ms cubic-bezier(0.22, 0.61, 0.21, 1) both;
+  will-change: opacity, transform, filter;
+}
+
+@keyframes magazinePaintDry {
+  0% {
+    opacity: 0;
+    transform: scale(1.035);
+    filter: blur(10px) saturate(0.55) brightness(1.05);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0) saturate(1) brightness(1);
+  }
 }
 
 .magazine-plate--settled {
   z-index: 2;
-  mask: none;
-  -webkit-mask: none;
-  transform: scale(1);
 }
 
 /* ==========================================================================
-   Editorial Content: Quiet, breathable, minimal typography
-   Placed directly in the negative space quadrant with zero background bloat
+   Editorial Content: Title, location and description over a seamless
+   bottom fade — no container, text sits straight on the painting
    ========================================================================== */
 .magazine-quadrant-text {
   position: absolute;
-  z-index: 12;
-  width: min(480px, 38vw);
-  max-width: 480px;
-  max-height: 90vh;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 16;
+  max-height: min(62vh, 480px);
   display: flex;
   flex-direction: column;
   pointer-events: none;
   overflow-y: auto;
   scrollbar-width: none;
+  background: linear-gradient(
+    to top,
+    rgba(22, 18, 13, 0.84) 0%,
+    rgba(22, 18, 13, 0.68) 52%,
+    rgba(22, 18, 13, 0.28) 78%,
+    transparent 100%
+  );
+  padding: 76px clamp(18px, 3.5vw, 48px) 26px;
 }
 
 .magazine-quadrant-text::-webkit-scrollbar {
@@ -415,7 +500,7 @@
 }
 
 .magazine-text--outgoing {
-  animation: magazineTextDissolve 190ms cubic-bezier(0.35, 0, 0.75, 0.2) forwards;
+  animation: magazineTextDissolve 280ms cubic-bezier(0.35, 0, 0.75, 0.2) forwards;
   pointer-events: none;
 }
 
@@ -433,7 +518,7 @@
 }
 
 .magazine-text--incoming {
-  animation: magazineTextEmerge 270ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+  animation: magazineTextEmerge 460ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
 }
 
 @keyframes magazineTextEmerge {
@@ -449,42 +534,17 @@
   }
 }
 
-/* Quadrant Placements */
-.magazine-quadrant--top-left {
-  top: 0;
-  left: 0;
-  padding: clamp(36px, 4.5vw, 68px) clamp(36px, 5vw, 64px) clamp(36px, 4.5vw, 68px) clamp(56px, 7.5vw, 104px);
-}
-
-.magazine-quadrant--top-right {
-  top: 0;
-  right: 0;
-  padding: clamp(36px, 4.5vw, 68px) clamp(56px, 7.5vw, 104px) clamp(36px, 4.5vw, 68px) clamp(36px, 5vw, 64px);
-}
-
-.magazine-quadrant--bottom-left {
-  bottom: 0;
-  left: 0;
-  padding: clamp(44px, 5.5vw, 80px) clamp(36px, 5vw, 64px) clamp(44px, 5.5vw, 80px) clamp(56px, 7.5vw, 104px);
-}
-
-.magazine-quadrant--bottom-right {
-  bottom: 0;
-  right: 0;
-  padding: clamp(44px, 5.5vw, 80px) clamp(56px, 7.5vw, 104px) clamp(44px, 5.5vw, 80px) clamp(36px, 5vw, 64px);
-}
-
-/* Monument Title — perfectly aligned flush with location and paragraph */
+/* Monument Title — warm white straight on the painting, over the fade */
 .magazine-title {
   font-family: var(--font-brand);
-  font-size: clamp(44px, 5vw, 70px);
+  font-size: clamp(32px, 3.6vw, 52px);
   font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -2.4px;
-  color: var(--mag-ink);
+  line-height: 1.05;
+  letter-spacing: -1.6px;
+  color: #faf6ec;
   margin: 0;
   padding: 0;
-  text-shadow: 0 1px 18px rgba(247, 243, 236, 0.75), 0 0 8px rgba(247, 243, 236, 0.45);
+  max-width: 580px;
 }
 
 /* Location — clean, crisp, refined uppercase monospace metadata */
@@ -494,32 +554,31 @@
   font-weight: 600;
   letter-spacing: 1.8px;
   text-transform: uppercase;
-  color: var(--mag-muted);
+  color: #f0b49c;
   line-height: 1.4;
-  margin: 14px 0 0 0;
+  margin: 10px 0 0 0;
   padding: 0;
-  opacity: 0.95;
-  text-shadow: 0 1px 16px rgba(247, 243, 236, 0.9), 0 0 8px rgba(247, 243, 236, 0.6);
+  max-width: 580px;
 }
 
 /* Single crisp paragraph — 2-3 lines of breathable, unbloated reading */
 .magazine-paragraph {
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 400;
-  line-height: 1.72;
-  color: var(--mag-body);
-  margin: 18px 0 0 0;
+  line-height: 1.65;
+  color: rgba(250, 246, 236, 0.94);
+  margin: 12px 0 0 0;
   padding: 0;
   text-wrap: pretty;
-  max-width: 440px;
-  text-shadow: 0 1px 16px rgba(247, 243, 236, 0.85), 0 0 8px rgba(247, 243, 236, 0.5);
-  transition: opacity 180ms ease, text-shadow 180ms ease;
+  max-width: 560px;
+  transition: opacity 180ms ease;
 }
 
 /* Accessible description link that activates the 'Read more' Wikipedia cursor */
 .magazine-paragraph-link {
   display: block;
+  min-width: 0;
   text-decoration: none;
   color: inherit;
   outline: none;
@@ -529,13 +588,12 @@
 }
 
 .magazine-paragraph-link:focus-visible {
-  outline: 2px solid var(--mag-ink, #283b31);
+  outline: 2px solid #faf6ec;
   outline-offset: 4px;
 }
 
 .magazine-paragraph-link:hover .magazine-paragraph {
-  text-shadow: 0 1px 18px rgba(247, 243, 236, 0.95);
-  opacity: 0.95;
+  opacity: 0.82;
 }
 
 /* ==========================================================================
@@ -581,13 +639,13 @@
   }
 }
 
-/* Invisible Top-Left Back-to-Home Hit Zone */
+/* Invisible Top Back-to-Home Hit Zone */
 .magazine-back-home-zone {
   position: absolute;
   top: 0;
   left: 0;
-  width: clamp(140px, 16vw, 220px);
-  height: clamp(80px, 13vh, 120px);
+  right: 0;
+  height: clamp(76px, 12vh, 104px);
   z-index: 28;
   outline: none;
   user-select: none;
@@ -676,58 +734,27 @@
   transform: translateX(1px);
 }
 
-/* 3. Description State: Morph into 'Read more ↗' badge */
-.magazine-cursor--read-more .magazine-cursor-inner {
-  width: 126px;
-  height: 40px;
-  border-radius: 20px;
+/* 3. Text States: Always a circle with the words inside it */
+.magazine-cursor--read-more .magazine-cursor-inner,
+.magazine-cursor--back-home .magazine-cursor-inner {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
   background: var(--mag-ink, #283b31);
   border: 1px solid rgba(247, 243, 236, 0.35);
   color: var(--mag-bg, #f7f3ec);
   box-shadow: 0 10px 28px rgba(40, 59, 49, 0.35);
-  padding: 0 14px;
+  padding: 8px;
 }
 
-.magazine-cursor-readmore {
+.magazine-cursor-circle-text {
   font-family: var(--font-mono, monospace);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
+  line-height: 1.45;
   text-transform: uppercase;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  user-select: none;
-}
-
-.magazine-cursor-arrow {
-  font-size: 13px;
-  transition: transform 180ms ease;
-}
-
-/* 4. Center Stage State: Morph into 'View on map' badge */
-.magazine-cursor--view-map .magazine-cursor-inner {
-  width: 142px;
-  height: 40px;
-  border-radius: 20px;
-  background: var(--mag-ink, #283b31);
-  border: 1px solid rgba(247, 243, 236, 0.35);
-  color: var(--mag-bg, #f7f3ec);
-  box-shadow: 0 10px 28px rgba(40, 59, 49, 0.32);
-  padding: 0 16px;
-}
-
-.magazine-cursor-badge--map {
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+  text-align: center;
   user-select: none;
 }
 
@@ -739,31 +766,6 @@
   background: var(--mag-ink, #283b31);
   border: 1.5px solid #f7f3ec;
   box-shadow: 0 0 8px rgba(40, 59, 49, 0.35);
-}
-
-/* 6. Back Home State: Morph into 'Back to home' badge */
-.magazine-cursor--back-home .magazine-cursor-inner {
-  width: 154px;
-  height: 40px;
-  border-radius: 20px;
-  background: var(--mag-ink, #283b31);
-  border: 1px solid rgba(247, 243, 236, 0.35);
-  color: var(--mag-bg, #f7f3ec);
-  box-shadow: 0 10px 28px rgba(40, 59, 49, 0.35);
-  padding: 0 16px;
-}
-
-.magazine-cursor-badge--back {
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  user-select: none;
 }
 
 /* Tactile Click Press */
@@ -813,53 +815,23 @@
 .magazine-map-dialog {
   position: relative;
   width: 100%;
-  max-width: 1060px;
+  max-width: 1180px;
   height: 86vh;
-  max-height: 760px;
+  max-height: 780px;
   background: var(--td-card, #fbf9f4);
   border: 1px solid var(--td-border, #e2dacd);
   border-radius: 14px;
   box-shadow: 0 28px 70px rgba(18, 28, 22, 0.32), 0 6px 20px rgba(18, 28, 22, 0.14);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
   overflow: hidden;
   animation: magSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.magazine-map-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.95rem 1.6rem;
-  border-bottom: 1px solid var(--td-border, #e6ded2);
-  background: #faf8f5;
-  flex-shrink: 0;
-}
-
-.magazine-map-header-left {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.magazine-map-title {
-  font-family: var(--font-brand, Georgia, serif);
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--td-ink, #283b31);
-  margin: 0;
-  line-height: 1;
-  letter-spacing: -0.015em;
-}
-
-.magazine-map-header-index {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.82rem;
-  color: #8c8272;
-  letter-spacing: 0.06em;
-}
-
 .magazine-map-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
   background: none;
   border: none;
   width: 36px;
@@ -881,10 +853,132 @@
 }
 
 .magazine-map-body {
-  flex: 1;
+  min-width: 0;
   min-height: 0;
   position: relative;
   background: #eae5dc;
+}
+
+.magazine-map-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 26px 20px;
+  background: #faf8f2;
+}
+
+.magazine-map-side-title {
+  font-family: var(--font-brand, Georgia, serif);
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.8px;
+  color: var(--td-ink, #283b31);
+  margin: 0;
+  padding-right: 36px;
+}
+
+.magazine-map-side-location {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--color-accent, #a34630);
+  margin: 10px 0 0;
+}
+
+.magazine-map-side-desc {
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #3d4a42;
+  margin: 16px 0 0;
+  text-wrap: pretty;
+}
+
+.magazine-map-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(40, 59, 49, 0.3);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--td-ink, #283b31);
+  transition: background 160ms ease, color 160ms ease, opacity 160ms ease;
+  flex: none;
+}
+
+.magazine-map-nav-btn:not(:disabled):hover {
+  background: var(--td-ink, #283b31);
+  color: #faf8f2;
+}
+
+.magazine-map-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.magazine-map-popculture {
+  margin-top: 22px;
+}
+
+.magazine-map-popculture-title {
+  font-family: var(--font-brand, Georgia, serif);
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: -0.3px;
+  color: var(--td-ink, #283b31);
+  margin: 0 0 8px;
+}
+
+.magazine-map-popculture-list {
+  margin: 0;
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #3d4a42;
+}
+
+.magazine-map-wiki-link {
+  align-self: flex-start;
+  margin-top: 20px;
+  color: var(--color-accent, #a34630);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.magazine-map-wiki-link:hover {
+  opacity: 0.78;
+}
+
+.magazine-map-side-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--td-border, #e6ded2);
+}
+
+.magazine-map-side-count {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #7a7062;
 }
 
 .magazine-map-body .leaflet-tile-pane {
@@ -896,7 +990,7 @@
   height: 100%;
 }
 
-/* Plotted Subcontinent Fort Markers */
+/* Map markers: one plain dot for every monument in every series */
 .magazine-atlas-marker {
   position: relative;
   display: flex !important;
@@ -909,87 +1003,29 @@
 
 .magazine-atlas-dot {
   display: block;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--color-accent, #a34630);
-  box-shadow: 0 0 0 1.5px #f5f1e7, 0 1px 4px rgba(40, 59, 49, 0.25);
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background 180ms ease, box-shadow 180ms ease;
+  background: #34463c;
+  border: 1.5px solid #f5f1e7;
+  box-shadow: 0 1px 3px rgba(40, 59, 49, 0.3);
 }
 
 .magazine-atlas-marker:hover .magazine-atlas-dot {
-  transform: scale(1.6);
-  background: #283b31;
-  box-shadow: 0 0 0 3.5px rgba(40, 59, 49, 0.25), 0 2px 6px rgba(0, 0, 0, 0.3);
+  background: #1d2a23;
 }
 
-/* Active Highlighted Fort Marker */
+/* Current monument: same dot, a touch larger in the series accent */
 .magazine-atlas-marker--active {
   z-index: 1000 !important;
 }
 
-.magazine-atlas-dot-active {
-  display: block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #a34630;
-  border: 2.5px solid #fff;
-  box-shadow: 0 2px 10px rgba(163, 70, 48, 0.55), 0 0 0 1px rgba(40, 59, 49, 0.2);
-  position: relative;
-  z-index: 2;
-}
-
-.magazine-atlas-pulse {
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  border: 2.5px solid #a34630;
-  animation: magPulseRing 2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
-  pointer-events: none;
-  z-index: 1;
-}
-
-@keyframes magPulseRing {
-  0% { transform: scale(0.6); opacity: 0.95; }
-  60% { transform: scale(2.2); opacity: 0.15; }
-  100% { transform: scale(2.6); opacity: 0; }
-}
-
-.magazine-atlas-badge {
-  position: absolute;
-  top: -30px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--mag-ink, #283b31);
-  color: #fff;
-  font-family: var(--font-body, system-ui, sans-serif);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-  padding: 3px 9px;
-  border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(28, 41, 34, 0.38);
-  pointer-events: none;
-  animation: magBadgePop 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  letter-spacing: 0.02em;
-  z-index: 10;
-}
-
-.magazine-atlas-badge::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-top: 4px solid var(--mag-ink, #283b31);
-}
-
-@keyframes magBadgePop {
-  from { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.9); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+.magazine-atlas-dot--active {
+  width: 13px;
+  height: 13px;
+  background: var(--color-accent, #a34630);
+  border: 2px solid #f5f1e7;
+  box-shadow: 0 1px 4px rgba(40, 59, 49, 0.35);
 }
 
 /* Tooltips */
@@ -1010,16 +1046,6 @@
   align-items: center;
   gap: 8px;
   padding: 2px 2px;
-}
-
-.magazine-map-tooltip-num {
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  font-weight: 700;
-  color: #a34630;
-  background: rgba(163, 70, 48, 0.08);
-  padding: 1px 5px;
-  border-radius: 3px;
 }
 
 .magazine-map-tooltip-text {
@@ -1043,69 +1069,17 @@
   letter-spacing: 0.04em;
 }
 
-/* Modal Footer: Clean & Tidy without redundant text and border */
-.magazine-map-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.9rem 1.6rem;
-  border-top: 1px solid var(--td-border, #e6ded2);
-  background: #faf8f5;
-  flex-shrink: 0;
-}
+@media (max-width: 860px) {
+  .magazine-map-dialog {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(260px, 42%) 1fr;
+    height: 92vh;
+    max-height: none;
+  }
 
-.magazine-map-footer-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 3px;
-  min-width: 0;
-}
-
-.magazine-map-footer-title {
-  font-family: var(--font-brand, Georgia, serif);
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--td-ink, #283b31);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-
-.magazine-map-footer-location {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.74rem;
-  color: #7a7062;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-/* Minimal Arrow Navigation Buttons: No redundant text, no borders */
-.magazine-map-arrow-btn {
-  background: none;
-  border: none;
-  width: 42px;
-  height: 42px;
-  color: var(--td-ink, #283b31);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  border-radius: 50%;
-  opacity: 0.75;
-  transition: opacity 160ms ease, transform 160ms ease, background 160ms ease;
-  flex-shrink: 0;
-}
-
-.magazine-map-arrow-btn:not(:disabled):hover {
-  opacity: 1;
-  background: rgba(40, 59, 49, 0.06);
-  transform: scale(1.12);
-}
-
-.magazine-map-arrow-btn:disabled {
-  opacity: 0.2;
-  cursor: not-allowed;
+  .magazine-map-side {
+    padding: 18px 20px 16px;
+  }
 }
 
 @keyframes magFadeIn {
@@ -1135,23 +1109,22 @@
   right: 0;
   height: 3.5px;
   z-index: 25;
-  background: rgba(40, 59, 49, 0.1);
+  background: rgba(250, 246, 236, 0.22);
   cursor: pointer;
   transition: height 180ms ease, background 180ms ease;
 }
 
 .magazine-progress-bar:hover {
   height: 6px;
-  background: rgba(40, 59, 49, 0.16);
+  background: rgba(250, 246, 236, 0.32);
 }
 
 .magazine-progress-fill {
   height: 100%;
-  background: var(--mag-ink, #283b31);
-  opacity: 0.8;
+  background: #faf6ec;
+  opacity: 0.9;
   border-radius: 0 2px 2px 0;
   transition: width 450ms cubic-bezier(0.16, 1, 0.3, 1), background-color 450ms ease;
-  box-shadow: 0 0 6px rgba(40, 59, 49, 0.2);
 }
 
 .magazine-progress-bar:hover .magazine-progress-fill {
@@ -1179,26 +1152,34 @@
 
   .magazine-quadrant-text {
     position: relative;
-    width: 100%;
-    max-width: none;
+    width: calc(100% - 40px);
+    max-width: calc(100% - 40px);
+    min-width: 0;
     max-height: none;
-    top: auto !important;
-    bottom: auto !important;
-    left: auto !important;
-    right: auto !important;
-    padding: 32px 24px 50px !important;
-    background: #f7f3ec;
+    left: auto;
+    bottom: auto;
+    margin: 22px auto 34px;
+    padding: 0;
+    background: none;
   }
 
   .magazine-title {
-    font-size: clamp(2.2rem, 7.5vw, 3rem);
+    font-size: clamp(2rem, 8vw, 2.8rem);
+    color: var(--mag-ink);
+  }
+
+  .magazine-location {
+    color: var(--color-accent, #914b36);
   }
 
   .magazine-paragraph {
-    max-width: none;
-    font-size: 1.05rem;
-    line-height: 1.76;
-    margin-top: 14px;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--mag-body);
+  }
+
+  .magazine-paragraph-link:focus-visible {
+    outline-color: var(--mag-ink, #283b31);
   }
 
   .magazine-progress-bar {
@@ -1207,91 +1188,11 @@
     left: 0;
     right: 0;
     z-index: 50;
+    background: rgba(40, 59, 49, 0.14);
   }
-}
 
-/* ==========================================================================
-   Temples Series: Floating Circuit Pill Navigator & Editorial Kicker
-   ========================================================================== */
-
-.magazine-circuit-nav {
-  position: absolute;
-  top: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  z-index: 100;
-  pointer-events: auto;
-  background: rgba(250, 245, 236, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  padding: 5px 8px;
-  border-radius: 28px;
-  border: 1px solid rgba(82, 58, 42, 0.16);
-  box-shadow: 0 4px 20px rgba(40, 28, 20, 0.08);
-}
-
-.magazine-circuit-pill {
-  background: transparent;
-  border: none;
-  border-radius: 18px;
-  padding: 6px 14px;
-  font-family: var(--font-mono, monospace);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  color: #5c4030;
-  cursor: pointer;
-  transition: all 180ms ease;
-  white-space: nowrap;
-}
-
-.magazine-circuit-pill:hover {
-  background: rgba(145, 75, 54, 0.12);
-  color: #1a100a;
-}
-
-.magazine-circuit-pill.is-active {
-  background: #914b36;
-  color: #faf5ec;
-  box-shadow: 0 2px 8px rgba(145, 75, 54, 0.32);
-}
-
-.magazine-circuit-badge {
-  margin-bottom: 10px;
-}
-
-.magazine-circuit-kicker {
-  display: inline-block;
-  font-family: var(--font-mono, monospace);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
-  color: #914b36;
-  background: rgba(145, 75, 54, 0.09);
-  padding: 4px 10px;
-  border-radius: 4px;
-  border: 1px solid rgba(145, 75, 54, 0.15);
-}
-
-@media (max-width: 900px) {
-  .magazine-circuit-nav {
-    top: 14px;
-    max-width: 92vw;
-    overflow-x: auto;
-    justify-content: flex-start;
-    scrollbar-width: none;
-    padding: 4px 6px;
-  }
-  .magazine-circuit-nav::-webkit-scrollbar {
-    display: none;
-  }
-  .magazine-circuit-pill {
-    padding: 5px 10px;
-    font-size: 10.5px;
+  .magazine-progress-fill {
+    background: var(--mag-ink, #283b31);
   }
 }
 
