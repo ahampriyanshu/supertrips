@@ -2,8 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { MapContainer, Marker, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import MapTileLayer from './MapTileLayer.jsx';
-import { getMagazine, MAGAZINES, ADDITIONAL_MONOGRAPHS } from '../magazineData.js';
-import { POP_CULTURE } from '../popCulture.js';
+import { getMagazine, MAGAZINES, ADDITIONAL_MONOGRAPHS } from '../data.js';
 import { navigateTo } from '../nav.js';
 
 const CANONICAL_SERIES = ['forts', 'palaces', 'tombs', 'temples'];
@@ -64,8 +63,8 @@ export default function MagazineMapModal({
       : mag?.title || 'Monographs of India';
 
   const wikiHref =
-    currentFort.wikipediaUrl ||
-    `https://en.wikipedia.org/wiki/${encodeURIComponent((currentFort.monument || '').replace(/ /g, '_'))}`;
+    currentFort.wikipedia ||
+    `https://en.wikipedia.org/wiki/${encodeURIComponent((currentFort.name || '').replace(/ /g, '_'))}`;
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -167,7 +166,7 @@ export default function MagazineMapModal({
                   >
                     <div className="magazine-map-tooltip-inner">
                       <div className="magazine-map-tooltip-text">
-                        <strong>{item.monument}</strong>
+                        <strong>{item.name}</strong>
                         <small>{item.location}</small>
                       </div>
                     </div>
@@ -190,15 +189,15 @@ export default function MagazineMapModal({
             </svg>
           </button>
 
-          <h2 className="magazine-map-side-title">{currentFort.monument}</h2>
+          <h2 className="magazine-map-side-title">{currentFort.name}</h2>
           <p className="magazine-map-side-location">{currentFort.location}</p>
-          <p className="magazine-map-side-desc">{currentFort.paragraph}</p>
+          <p className="magazine-map-side-desc">{currentFort.summary}</p>
 
-          {(POP_CULTURE[currentFort.slug] || []).length > 0 && (
+          {currentFort.culture.length > 0 && (
             <div className="magazine-map-popculture">
               <h3 className="magazine-map-popculture-title">In Popular Culture</h3>
               <ul className="magazine-map-popculture-list">
-                {POP_CULTURE[currentFort.slug].map((ref) => (
+                {currentFort.culture.map((ref) => (
                   <li key={ref}>{ref}</li>
                 ))}
               </ul>

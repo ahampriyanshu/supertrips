@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import '../Magazine.css';
-import { getMagazine } from '../magazineData.js';
+import { getMagazine } from '../data.js';
 import { navigateTo } from '../nav.js';
 
 const MagazineMapModal = lazy(() => import('./MagazineMapModal.jsx'));
@@ -204,6 +204,18 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
     };
   }, [goNext, goPrev]);
 
+  // Fetch the plate on screen and the next one only. The visible <img> loads
+  // the current painting; this warms the following plate so a swipe does not
+  // start a new download of the whole archive.
+  const nextArtworkUrl = entries[currentIndex + 1]?.artwork;
+  useEffect(() => {
+    if (!nextArtworkUrl) return undefined;
+    const img = new Image();
+    img.decoding = 'async';
+    img.fetchPriority = 'low';
+    img.src = nextArtworkUrl;
+  }, [nextArtworkUrl]);
+
   // Update document title for active monument
   useEffect(() => {
     if (typeof document !== 'undefined' && currentEntry) {
@@ -216,7 +228,7 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
           : topic === 'tombs' || topic === 'mausoleums'
           ? 'Tombs & Mausoleums of India'
           : magTitle;
-      document.title = `${currentEntry.monument} · ${topicTitle} | SuperTrips`;
+      document.title = `${currentEntry.name} · ${topicTitle} | SuperTrips`;
     }
   }, [currentEntry, magazine, topic]);
 
@@ -249,9 +261,9 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
         {/* Outgoing Painting: softens and dissolves underneath */}
         {outgoingEntry && (
           <div key={`plate-outgoing-${outgoingEntry.id}`} className="magazine-plate magazine-plate--outgoing">
-            {outgoingEntry.artworkUrl ? (
+            {outgoingEntry.artwork ? (
               <img
-                src={outgoingEntry.artworkUrl}
+                src={outgoingEntry.artwork}
                 alt=""
                 className="magazine-painting-img"
               />
@@ -268,10 +280,10 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
             isTransitioning ? 'magazine-plate--drying' : 'magazine-plate--settled'
           }`}
         >
-          {currentEntry.artworkUrl ? (
+          {currentEntry.artwork ? (
             <img
-              src={currentEntry.artworkUrl}
-              alt={`${currentEntry.monument} in ${currentEntry.location}`}
+              src={currentEntry.artwork}
+              alt={`${currentEntry.name} in ${currentEntry.location}`}
               className="magazine-painting-img"
               loading="eager"
               decoding="async"
@@ -279,7 +291,7 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
           ) : (
             <div className="magazine-painting-dummy" aria-hidden="true">
               <div className="magazine-dummy-content">
-                <span className="magazine-dummy-monument">{currentEntry.monument}</span>
+                <span className="magazine-dummy-monument">{currentEntry.name}</span>
                 <span className="magazine-dummy-location">{currentEntry.location}</span>
                 <span className="magazine-dummy-note">Architectural Monograph Plate • In Preparation</span>
               </div>
@@ -299,9 +311,9 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
           className={`magazine-quadrant-text magazine-theme-${outgoingEntry.theme || 'warm-stone'} magazine-text--outgoing`}
           aria-hidden="true"
         >
-          <h1 className="magazine-title">{outgoingEntry.monument}</h1>
+          <h1 className="magazine-title">{outgoingEntry.name}</h1>
           <p className="magazine-location">{outgoingEntry.location}</p>
-          <p className="magazine-paragraph">{outgoingEntry.paragraph}</p>
+          <p className="magazine-paragraph">{outgoingEntry.summary}</p>
         </section>
       )}
 
@@ -313,7 +325,7 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
         }`}
       >
         <h1 id="magazine-monument-title" className="magazine-title">
-          {currentEntry.monument}
+          {currentEntry.name}
         </h1>
 
         <p className="magazine-location">
@@ -326,7 +338,7 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
           onClick={() => setMapOpen(true)}
           onMouseEnter={() => setCursorState('read-more')}
           onMouseLeave={() => setCursorState('default')}
-          aria-label={`Read more about ${currentEntry.monument}`}
+          aria-label={`Read more about ${currentEntry.name}`}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
@@ -337,7 +349,7 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
           }}
         >
           <p className="magazine-paragraph">
-            {currentEntry.paragraph}
+            {currentEntry.summary}
           </p>
         </div>
       </section>
@@ -348,7 +360,7 @@ export default function MagazinePage({ topic = 'forts', monumentId }) {
         onClick={() => setMapOpen(true)}
         onMouseEnter={() => setCursorState('read-more')}
         onMouseLeave={() => setCursorState('default')}
-        aria-label={`Read more about ${currentEntry.monument}`}
+        aria-label={`Read more about ${currentEntry.name}`}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {

@@ -15,7 +15,7 @@ import {
   TEMPLE_CIRCUITS,
   ADDITIONAL_MONOGRAPHS,
   MONOGRAPH_ALIASES,
-} from '../src/magazineData.js';
+} from '../src/data.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -172,10 +172,10 @@ function buildRoutes() {
     routes.push({
       path: `/forts/${fort.slug}`,
       type: 'fort',
-      heading: fort.monument,
+      heading: fort.name,
       fort,
-      title: `${fort.monument} | Forts of India | SuperTrips`,
-      description: `${fort.monument} in ${fort.location}. ${fort.paragraph}`,
+      title: `${fort.name} | Forts of India | SuperTrips`,
+      description: `${fort.name} in ${fort.location}. ${fort.summary}`,
       priority: '0.7',
     });
   });
@@ -193,10 +193,10 @@ function buildRoutes() {
     routes.push({
       path: `/palaces/${palace.slug}`,
       type: 'palace',
-      heading: palace.monument,
+      heading: palace.name,
       palace,
-      title: `${palace.monument} | Palaces of India | SuperTrips`,
-      description: `${palace.monument} in ${palace.location}. ${palace.paragraph}`,
+      title: `${palace.name} | Palaces of India | SuperTrips`,
+      description: `${palace.name} in ${palace.location}. ${palace.summary}`,
       priority: '0.7',
     });
   });
@@ -214,10 +214,10 @@ function buildRoutes() {
     routes.push({
       path: `/tombs/${tomb.slug}`,
       type: 'tomb',
-      heading: tomb.monument,
+      heading: tomb.name,
       tomb,
-      title: `${tomb.monument} | Tombs & Mausoleums of India | SuperTrips`,
-      description: `${tomb.monument} in ${tomb.location}. ${tomb.paragraph}`,
+      title: `${tomb.name} | Tombs & Mausoleums of India | SuperTrips`,
+      description: `${tomb.name} in ${tomb.location}. ${tomb.summary}`,
       priority: '0.7',
     });
   });
@@ -228,7 +228,7 @@ function buildRoutes() {
     type: 'temples',
     heading: 'Temples of India',
     title: 'Temples of India | SuperTrips',
-    description: `Explore ${TEMPLES.length} iconic historic and modern temples across India across six circuits, illustrated as fine-art colored pencil architectural sketches.`,
+    description: `Explore ${TEMPLES.length} historic and modern temples across India, including the Char Dham and the twelve Jyotirlingas.`,
     priority: '0.8',
   });
 
@@ -255,10 +255,10 @@ function buildRoutes() {
     routes.push({
       path: `/temples/${temple.slug}`,
       type: 'temple',
-      heading: temple.monument,
+      heading: temple.name,
       temple,
-      title: `${temple.monument} | Temples of India | SuperTrips`,
-      description: `${temple.monument} in ${temple.location}. ${temple.paragraph}`,
+      title: `${temple.name} | Temples of India | SuperTrips`,
+      description: `${temple.name} in ${temple.location}. ${temple.summary}`,
       priority: '0.7',
     });
   });
@@ -270,7 +270,7 @@ function buildRoutes() {
       heading: vol.title,
       vol,
       title: `${vol.title} | SuperTrips`,
-      description: vol.seoDesc || vol.description,
+      description: vol.seo || vol.description,
       priority: '0.8',
     });
 
@@ -278,11 +278,11 @@ function buildRoutes() {
       routes.push({
         path: `/${vol.slug}/${entry.slug}`,
         type: 'monograph-entry',
-        heading: entry.monument,
+        heading: entry.name,
         vol,
         entry,
-        title: `${entry.monument} | ${vol.title} | SuperTrips`,
-        description: `${entry.monument} in ${entry.location}. ${entry.paragraph}`,
+        title: `${entry.name} | ${vol.title} | SuperTrips`,
+        description: `${entry.name} in ${entry.location}. ${entry.summary}`,
         priority: '0.7',
       });
     });
@@ -329,15 +329,15 @@ function getRouteKeywords(route) {
 function getImageAlt(route) {
   if (route.type === 'city') return `${route.city.city} travel notes on ${siteName}`;
   if (route.type === 'trip') return `${route.trip.name} route on ${siteName}`;
-  if (route.type === 'fort') return `${route.fort.monument} watercolor illustration on ${siteName}`;
+  if (route.type === 'fort') return `${route.fort.name} watercolor illustration on ${siteName}`;
   if (route.type === 'forts') return `Forts of India watercolor illustrations on ${siteName}`;
-  if (route.type === 'palace') return `${route.palace.monument} watercolor illustration on ${siteName}`;
+  if (route.type === 'palace') return `${route.palace.name} watercolor illustration on ${siteName}`;
   if (route.type === 'palaces') return `Palaces of India watercolor illustrations on ${siteName}`;
-  if (route.type === 'tomb') return `${route.tomb.monument} architectural colored pencil sketch on ${siteName}`;
+  if (route.type === 'tomb') return `${route.tomb.name} architectural colored pencil sketch on ${siteName}`;
   if (route.type === 'tombs') return `Tombs & Mausoleums of India architectural sketches on ${siteName}`;
-  if (route.type === 'temple') return `${route.temple.monument} ${route.temple.artworkUrl?.endsWith('-watercolor.jpg') ? 'watercolor illustration' : 'architectural colored pencil sketch'} on ${siteName}`;
+  if (route.type === 'temple') return `${route.temple.name} ${route.temple.artwork?.endsWith('-watercolor.jpg') ? 'watercolor illustration' : 'architectural colored pencil sketch'} on ${siteName}`;
   if (route.type === 'temples') return `Temples of India architectural colored pencil sketches on ${siteName}`;
-  if (route.type === 'monograph-entry') return `${route.entry.monument} colored pencil sketch on ${siteName}`;
+  if (route.type === 'monograph-entry') return `${route.entry.name} colored pencil sketch on ${siteName}`;
   if (route.type === 'monograph') return `${route.vol.title} colored pencil sketches on ${siteName}`;
   return `${siteName} travel routes across India`;
 }

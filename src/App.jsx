@@ -18,7 +18,7 @@ import { getTripDuration } from "./tripDuration.js";
 
 import { getFindHref, getFindSelection, getLegacyFindHref } from "./findRoutes.js";
 import MagazinePage from "./components/MagazinePage.jsx";
-import { ADDITIONAL_MONOGRAPH_SLUGS, MONOGRAPH_ALIASES } from "./magazineData.js";
+import { ADDITIONAL_MONOGRAPH_SLUGS, MONOGRAPH_ALIASES, TEMPLE_CIRCUITS } from "./data.js";
 import HomeMagazineSections from "./components/HomeMagazineSections.jsx";
 
 const journeyCities = TRIPS.flatMap(trip => trip.cities);
@@ -37,6 +37,12 @@ function slugify(value) {
 }
 
 const tripSlugs = TRIPS.map(trip => slugify(trip.name));
+
+const templeCircuitByKey = new Map();
+for (const circuit of TEMPLE_CIRCUITS) {
+  templeCircuitByKey.set(circuit.slug, circuit);
+  templeCircuitByKey.set(circuit.id, circuit);
+}
 
 function getTripHref(index) {
   return `/supertrips/${tripSlugs[index]}`;
@@ -114,47 +120,29 @@ function parseRoute(pathname) {
     };
   }
   if (parts[0] === "temples" || parts[0] === "temple") {
-    const circuitFirstMonument = {
-      east: "konark-sun-temple",
-      south: "brihadisvara-temple",
-      north: "kandariya-mahadeva-temple",
-      west: "somnath-temple",
-      ancient: "kailasa-temple-ellora",
-      modern: "akshardham-delhi",
-      "temples-of-the-east": "konark-sun-temple",
-      "temples-of-the-south": "brihadisvara-temple",
-      "temples-of-the-north": "kandariya-mahadeva-temple",
-      "temples-of-the-west": "somnath-temple",
-      "ancient-architecture": "kailasa-temple-ellora",
-      "modern-marvels": "akshardham-delhi",
-    };
-    const monumentId = circuitFirstMonument[parts[1]] || parts[1] || undefined;
+    const circuit = templeCircuitByKey.get(parts[1]);
+    if (circuit) {
+      return {
+        name: "temples",
+        path: pathname,
+        topic: circuit.slug,
+        monumentId: circuit.places[0],
+      };
+    }
     return {
       name: "temples",
       path: pathname,
-      monumentId,
+      monumentId: parts[1] || undefined,
     };
   }
-  if (
-    parts[0] === "temples-of-the-east" ||
-    parts[0] === "temples-of-the-south" ||
-    parts[0] === "temples-of-the-north" ||
-    parts[0] === "temples-of-the-west" ||
-    parts[0] === "ancient-architecture" ||
-    parts[0] === "modern-marvels"
-  ) {
-    const circuitFirstMonument = {
-      "temples-of-the-east": "konark-sun-temple",
-      "temples-of-the-south": "brihadisvara-temple",
-      "temples-of-the-north": "kandariya-mahadeva-temple",
-      "temples-of-the-west": "somnath-temple",
-      "ancient-architecture": "kailasa-temple-ellora",
-      "modern-marvels": "akshardham-delhi",
-    };
+  const circuit = templeCircuitByKey.get(parts[0]);
+  if (circuit) {
+    const monumentId = circuit.places.includes(parts[1]) ? parts[1] : circuit.places[0];
     return {
       name: "temples",
       path: pathname,
-      monumentId: circuitFirstMonument[parts[0]],
+      topic: circuit.slug,
+      monumentId,
     };
   }
   const matchedTopic = ADDITIONAL_MONOGRAPH_SLUGS.includes(parts[0])
@@ -640,7 +628,7 @@ export default function App({ initialPath, initialHash = "", initialState = null
   if (route.name === "temples" || route.name === "temple") {
     return (
       <div className="app-magazine-root">
-        <MagazinePage topic="temples" monumentId={route.monumentId} />
+        <MagazinePage topic={route.topic || "temples"} monumentId={route.monumentId} />
       </div>
     );
   }

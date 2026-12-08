@@ -27,9 +27,13 @@ function ListLink({ href, className, children, ...props }) {
   );
 }
 
+const HOME_ROW_LIMIT = 8;
+
 export default function MagazineListSection({ id, title, description, viewAllHref, entries, headingLevel = 'h2' }) {
   const HeadingTag = headingLevel;
   const titleId = `${id}-section-title`;
+  const shown = entries.slice(0, HOME_ROW_LIMIT);
+  const viewAllLabel = entries.length > shown.length ? `View all ${entries.length}` : 'View All';
   return (
     <section id={id} className="app-maglist-section" aria-labelledby={titleId}>
       <div className="app-maglist-heading">
@@ -38,19 +42,19 @@ export default function MagazineListSection({ id, title, description, viewAllHre
           {description && <p className="app-maglist-desc">{description}</p>}
         </div>
         <ListLink href={viewAllHref} className="app-maglist-view-all">
-          View All
+          {viewAllLabel}
         </ListLink>
       </div>
 
       <div className="app-maglist-row-wrap">
         <div className="app-maglist-row" role="region" aria-label={`${title} list`}>
-          {entries.map((entry) => (
+          {shown.map((entry) => (
             <div key={entry.key} className="app-maglist-postcard">
               <ListLink href={entry.href} className="app-maglist-postcard-link">
                 <div className="app-maglist-postcard-art" aria-hidden="true">
-                  {entry.artworkUrl ? (
+                  {entry.artwork ? (
                     <img
-                      src={entry.artworkUrl}
+                      src={entry.artwork}
                       alt=""
                       className="app-maglist-postcard-img"
                       loading="lazy"
@@ -62,7 +66,7 @@ export default function MagazineListSection({ id, title, description, viewAllHre
                     </div>
                   )}
                 </div>
-                <span className="app-maglist-postcard-name">{entry.monument}</span>
+                <span className="app-maglist-postcard-name">{entry.name}</span>
                 {entry.location && (
                   <span className="app-maglist-postcard-location">{entry.location}</span>
                 )}

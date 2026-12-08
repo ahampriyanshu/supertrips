@@ -4,14 +4,14 @@ import {
   MAGAZINES,
   TEMPLE_CIRCUITS,
   ADDITIONAL_MONOGRAPHS,
-} from '../magazineData.js';
+} from '../data.js';
 
 function toCards(volSlug, entries) {
   return entries.map((entry) => ({
     key: `${volSlug}-${entry.id}`,
     href: `/${volSlug}/${entry.slug}`,
-    artworkUrl: entry.artworkUrl,
-    monument: entry.monument,
+    artwork: entry.artwork,
+    name: entry.name,
     location: entry.location,
   }));
 }
@@ -60,8 +60,8 @@ export default function HomeMagazineSections() {
             headingLevel="h3"
             title={circuit.title}
             description={circuit.description}
-            viewAllHref={`/temples/${circuit.entries[0].slug}`}
-            entries={toCards('temples', circuit.entries)}
+            viewAllHref={`/${circuit.slug}`}
+            entries={toCards(circuit.slug, circuit.entries)}
           />
         ))}
       </HomeSection>
