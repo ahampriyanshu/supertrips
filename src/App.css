@@ -192,6 +192,11 @@
 .app-city-list-tag + .app-city-list-tag::before { content: '/'; color: #a7aa9b; margin-right: 8px; }
 
 .app-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 25px; padding-block: 30px 40px; border-top: 1px solid var(--color-text); color: var(--color-muted); font-size: 12px; }
+.app-footer-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--color-text); text-decoration: none; }
+.app-footer-brand .app-brand-mark { width: 54px; height: auto; }
+.app-footer-brand .app-brand-name { font-family: var(--font-brand); font-size: 25px; line-height: 1; letter-spacing: -.5px; white-space: nowrap; }
+.app-footer-brand .app-brand-name em { color: var(--color-accent); }
+.app-footer-brand:hover .app-brand-name { text-decoration: underline; text-underline-offset: 4px; }
 .app-footer-link { color: var(--color-text); }
 .app-footer-note { margin-left: auto; font-family: var(--font-brand); font-style: italic; font-size: 15px; }
 

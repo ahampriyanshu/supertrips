@@ -56,7 +56,13 @@ for (const [code, city] of Object.entries(CITIES)) {
       assert.ok(contrast(theme[text], theme[surface]) >= 4.5, `${code}: ${text} on ${surface}`);
     }
   }
-  assert.equal(getThemeStyle(theme)['--td-paper'], theme.paper);
+  // One shared sheet for every city: style tokens must never resurrect
+  // a per-city coloured ground, whatever palette the artwork uses.
+  const style = getThemeStyle(theme);
+  assert.equal(style['--td-paper'], '#fdfdfb', `${code}: shared paper`);
+  assert.equal(style['--td-card'], '#fdfdfb', `${code}: shared card`);
+  assert.equal(style['--td-ink'], '#38302a', `${code}: shared ink`);
+  assert.equal(style['--td-accent'], '#8a4b2a', `${code}: shared UI accent`);
 }
 for (const trip of TRIPS) {
   for (const city of trip.cities) {
@@ -87,11 +93,12 @@ assert.ok(getCityTags(CITIES.kochi, themeFor('kochi')).some(tag => tag.label ===
 assert.equal(themeFor('kutchh').illustration.kind, 'salt-rann');
 assert.equal(themeFor('gulmarg').illustration.kind, 'gondola');
 assert.equal(themeFor('srinagar').illustration.kind, 'shikara');
-// These share a state but must keep their own character.
-assert.notEqual(themeFor('mathura').paper, themeFor('noida').paper);
+// These share a state but must keep their own character — through scene
+// and drawing, not through a different coloured ground.
+assert.notEqual(themeFor('mathura').scene, themeFor('noida').scene);
 assert.notEqual(themeFor('varanasi').scene, themeFor('agra').scene);
 // Distinct cities must never fall back to the same generic palace again.
-for (const attribute of ['scene', 'paper', 'icon', 'motion', 'caption']) {
+for (const attribute of ['scene', 'icon', 'motion', 'caption']) {
   assert.notEqual(themeFor('delhi')[attribute], themeFor('jaipur')[attribute], `Delhi and Jaipur: ${attribute}`);
 }
 assert.deepEqual(themeFor('delhi').landmarks, ['Lal Qila', 'Qutub Minar', 'Parliament', 'India Gate']);

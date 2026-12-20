@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import "./App.css";
 import "./Home.css";
+import "./watercolor.css";
 
 import TripDetails, { CityDetails } from "./TripDetails";
 import { BACKPACKING_101, CITIES, TRIPS } from "./data.js";
@@ -20,6 +21,24 @@ import { getFindHref, getFindSelection, getLegacyFindHref } from "./findRoutes.j
 import MagazinePage from "./components/MagazinePage.jsx";
 import { ADDITIONAL_MONOGRAPH_SLUGS, MONOGRAPH_ALIASES, TEMPLE_CIRCUITS } from "./data.js";
 import HomeMagazineSections from "./components/HomeMagazineSections.jsx";
+
+/* Wet-paper wobble for vector linework: referenced by watercolor.css. */
+function WatercolorDefs() {
+  return (
+    <svg aria-hidden="true" focusable="false" style={{ position: "absolute", width: 0, height: 0 }}>
+      <defs>
+        <filter id="wc-rough" x="-4%" y="-4%" width="108%" height="108%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" />
+        </filter>
+        <filter id="wc-rough-soft" x="-4%" y="-4%" width="108%" height="108%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.3" />
+        </filter>
+      </defs>
+    </svg>
+  );
+}
 
 const journeyCities = TRIPS.flatMap(trip => trip.cities);
 const journeyStats = [
@@ -337,6 +356,7 @@ function FindPage({ search, hash }) {
 
   return (
     <div className="app-root app-find-page">
+      <WatercolorDefs />
       <nav className="app-breadcrumb-wrap" aria-label="Breadcrumb">
         <div className="app-breadcrumb">
           <Link href="/" className="app-breadcrumb-home">Home</Link>
@@ -464,6 +484,9 @@ function BackpackingSection() {
 function JournalFooter() {
   return (
     <footer className="app-footer">
+      <Link href="/" className="app-footer-brand" aria-label="SuperTrips home">
+        <BrandLogo />
+      </Link>
       <span>made by{' '}
         <a href="https://ahampriyanshu.com" target="_blank" rel="noopener noreferrer" className="app-footer-link">
           ahampriyanshu
@@ -655,6 +678,7 @@ export default function App({ initialPath, initialHash = "", initialState = null
 
   return (
     <div className="app-root app-home">
+      <WatercolorDefs />
       <HeroHeader />
 
       <main>

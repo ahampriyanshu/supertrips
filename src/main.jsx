@@ -4,6 +4,7 @@ import posthog from 'posthog-js'
 import './index.css'
 import 'leaflet/dist/leaflet.css'
 import App from './App.jsx'
+import './handdrawn.css'
 
 const rootElement = document.getElementById('root')
 

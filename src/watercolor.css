@@ -1,0 +1,390 @@
+/* ==========================================================================
+   One sheet of watercolor paper, and everything painted or written on it.
+   - The sheet is rag-paper WHITE. In watercolor the paper is the light;
+     colour only exists where paint was laid. No page-wide tint.
+   - Nothing is typeset: Caveat Brush lettering for titles, Patrick Hand
+     hand-printing for running text, Caveat cursive for the pencil notes
+     under each sketch. Serif, sans and mono are all gone from this page.
+   - Every artwork edge is feathered, so paint bleeds into the sheet.
+   - Flat swatch rectangles become translucent washes of the same hue.
+   - Vector linework and big letterforms get a wet-paper wobble (#wc-rough).
+   Homepage + Find first; the tokens are named so other pages can join.
+   ========================================================================== */
+
+@font-face {
+  font-family: "IM Fell English";
+  src: url("/fonts/im-fell-english-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IM Fell English";
+  src: url("/fonts/im-fell-english-400-italic-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("/fonts/caveat-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat Brush";
+  src: url("/fonts/caveat-brush-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("/fonts/patrick-hand-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --wc-paper: #fdfdfb;
+  --wc-ink: #38302a;
+  --wc-ink-soft: #554c40;
+  --wc-ink-faint: #6d6252;
+  --wc-sienna: #8a4b2a;
+  --wc-sienna-deep: #713c20;
+  --wc-hairline: rgba(96, 84, 64, .32);
+  --wc-font-ink: "IM Fell English", "Iowan Old Style", Georgia, serif;
+  --wc-font-hand: "Caveat", "Segoe Print", cursive;
+  --wc-font-brush: "Caveat Brush", "Caveat", cursive;
+  --wc-font-note: "Patrick Hand", "Caveat", cursive;
+  /* The wordmark face: the same serif family the ST monogram is cut
+     from, so mark and name read as one logo. */
+  --wc-font-logo: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+}
+
+html { background: var(--wc-paper); }
+
+/* Plain white ground for now: the generated paper/brush background was
+   removed at the owner's request and will be revisited later. No
+   texture, wash or overlay sits behind the page. */
+#root { position: relative; z-index: 1; }
+
+/* ----------------------------------------------------------------- type -- */
+/* Nothing on this page is typeset. Titles are brush-lettered (Caveat
+   Brush), running text is neat hand-printing (Patrick Hand), and the
+   small annotations are cursive pencil notes (Caveat). The variables do
+   most of the work: every component that asked for brand/body/mono now
+   gets brush/hand-print/cursive instead. */
+.app-home,
+.app-find-page {
+  --font-brand: var(--wc-font-brush);
+  --font-body: var(--wc-font-note);
+  --font-mono: var(--wc-font-hand);
+  --color-bg: transparent;
+  --color-text: var(--wc-ink);
+  --color-accent: var(--wc-sienna);
+  --color-muted: var(--wc-ink-soft);
+  --color-border: var(--wc-hairline);
+  --color-card-bg: #fdfdfa;
+  background: transparent;
+  font-family: var(--wc-font-note);
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+.app-home ::selection, .app-find-page ::selection { background: #e5e1d8; color: var(--wc-ink); }
+
+/* Brush lettering, with the wet-paper wobble on headings. Caveat Brush has
+   no italic, so emphasis stays upright and takes colour instead. */
+.app-home :is(h1, h2, h3),
+.app-find-page :is(h1, h2, h3) {
+  font-family: var(--wc-font-brush);
+  font-weight: 400;
+  filter: url("#wc-rough-soft");
+  letter-spacing: .01em;
+}
+/* The name beside the ST mark is set in the mark's own serif, with the
+   original italic "trips" — brush and hand faces belong to headings
+   and notes, not to the logo lockup. */
+.app-home .app-brand-name, .app-find-page .app-brand-name {
+  font-family: var(--wc-font-logo);
+  font-weight: 400;
+  letter-spacing: -.015em;
+}
+.app-home .app-brand-name em, .app-find-page .app-brand-name em {
+  color: var(--wc-sienna);
+  font-style: italic;
+}
+/* The main title is written, not lettered: Caveat at a natural pen
+   weight, unfiltered, is a person's cursive hand — Caveat Brush (used
+   for lesser headings) is display lettering and the wobble filter only
+   melts the letterforms at this size. Caveat runs small, so it steps up. */
+.app-home .app-hero-title {
+  font-family: var(--wc-font-hand);
+  font-size: clamp(80px, 8.8vw, 118px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  filter: none;
+}
+.app-home .app-hero-title .app-brand-name { font-family: inherit; font-weight: inherit; }
+.app-home .app-hero-title em { color: var(--wc-sienna); font-style: normal; }
+.app-home .app-journey-heading h2 { font-size: 42px; }
+.app-home .app-journey-heading h2 s { text-decoration-thickness: 2px; }
+.app-home .app-home-section-title { font-size: clamp(42px, 4.8vw, 56px); line-height: 1.05; }
+.app-home .app-city-collection-heading h2 { font-size: 44px; }
+.app-find-page .app-city-collection-heading h1 { font-size: clamp(44px, 5.4vw, 62px); }
+.app-home .app-maglist-title { font-size: clamp(32px, 3.4vw, 40px); }
+.app-home .app-trip-name { font-size: 28px; line-height: 1.1; }
+.app-home :is(.app-maglist-postcard-name, .app-city-postcard-name) {
+  font-family: var(--wc-font-brush);
+  font-size: 21px;
+  letter-spacing: .01em;
+}
+.app-home .app-backpacking-title { font-size: 40px; line-height: 1.05; }
+.app-home .app-backpacking-card-title { font-size: 26px; }
+.app-home .app-city-group-heading :is(h2, h3),
+.app-find-page .app-city-group-heading :is(h2, h3) { font-size: 30px; }
+.app-home .app-section-intro h2 { letter-spacing: .01em; }
+.app-home .app-journey-stats li > span { font-family: var(--wc-font-brush); font-size: 27px; }
+
+/* Running text is hand-printed, warm and never pure black. */
+.app-home .app-hero-sub { font-size: 17px; line-height: 1.6; }
+.app-home .app-hero-sub,
+.app-home .app-section-intro > p:not(.app-eyebrow),
+.app-home .app-maglist-desc,
+.app-home .app-backpacking-intro { color: var(--wc-ink-soft); }
+.app-home .app-section-intro > p:not(.app-eyebrow) { font-size: 15.5px; line-height: 1.6; }
+.app-home .app-maglist-desc { font-size: 15.5px; line-height: 1.55; }
+.app-home .app-backpacking-list { color: var(--wc-ink-soft); font-size: 15px; line-height: 1.6; }
+.app-home .app-collection-map summary { font-family: var(--wc-font-note); color: var(--wc-sienna); }
+
+/* Everything that used to be tracked uppercase mono is now the handwriting
+   pencilled under a sketch: bigger, untracked, written not labelled. */
+.app-home .app-eyebrow,
+.app-find-page .app-eyebrow {
+  font-family: var(--wc-font-hand);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .01em;
+  text-transform: none;
+  color: var(--wc-sienna);
+}
+.app-home .app-trip-meta { font: 500 17.5px/1.35 var(--wc-font-hand); color: var(--wc-ink-faint); letter-spacing: .01em; }
+.app-home .app-route-city { font: 500 16.5px/1.5 var(--wc-font-hand); color: var(--wc-ink-faint); }
+.app-home .app-route-city--extra { font: 600 16px/1.5 var(--wc-font-hand); color: var(--wc-sienna); }
+.app-home .app-journey-stats { font: 500 17px/1.4 var(--wc-font-hand); color: var(--wc-ink-faint); }
+.app-home .app-journey-stats li > span { color: var(--wc-ink); }
+.app-home .app-maglist-postcard-location {
+  font: 600 16px/1.3 var(--wc-font-hand);
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--wc-ink-faint);
+}
+.app-home .app-collection-count, .app-find-page .app-collection-count {
+  font: 500 16.5px/1.4 var(--wc-font-hand); color: var(--wc-ink-faint);
+}
+.app-home .app-collection-picker label, .app-find-page .app-collection-picker label {
+  font: 600 16px/1.3 var(--wc-font-hand);
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--wc-ink-faint);
+}
+.app-home .app-maglist-dummy-badge {
+  font: 600 15px/1.2 var(--wc-font-hand);
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--wc-ink-faint);
+  border-color: rgba(96, 84, 64, .4);
+  border-style: dashed;
+  background: transparent;
+}
+.app-home .app-footer, .app-find-page .app-footer {
+  font: 500 17px/1.4 var(--wc-font-hand); color: var(--wc-ink-faint);
+}
+.app-home .app-footer-note, .app-find-page .app-footer-note { font: 600 18px/1.3 var(--wc-font-hand); font-style: normal; }
+.app-home .app-footer-link, .app-find-page .app-footer-link { color: var(--wc-ink); }
+.app-find-page .app-breadcrumb { font: 500 17px/1.4 var(--wc-font-hand); color: var(--wc-ink-faint); }
+.app-find-page .app-city-collection-heading h1 { letter-spacing: 0; }
+
+
+/* Footer lockup: ST mark beside the serif wordmark, as the original
+   logo pairs them. */
+.app-home .app-footer-brand .app-brand-name,
+.app-find-page .app-footer-brand .app-brand-name {
+  font: 400 27px/1 var(--wc-font-logo);
+  letter-spacing: -.015em;
+}
+.app-home .app-footer-brand .app-brand-name em,
+.app-find-page .app-footer-brand .app-brand-name em {
+  color: var(--wc-sienna);
+  font-style: italic;
+}
+
+/* ------------------------------------------------- feathered paint edges */
+/* --wc-feather: how far paint bleeds before it becomes paper again. */
+.app-home .app-atlas-frame,
+.app-find-page .app-atlas-frame,
+.app-home .app-maglist-postcard-art {
+  --wc-feather: 16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 var(--wc-feather), #000 calc(100% - var(--wc-feather)), transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 var(--wc-feather), #000 calc(100% - var(--wc-feather)), transparent 100%);
+  -webkit-mask-composite: source-in;
+          mask-image:
+    linear-gradient(to right, transparent 0, #000 var(--wc-feather), #000 calc(100% - var(--wc-feather)), transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 var(--wc-feather), #000 calc(100% - var(--wc-feather)), transparent 100%);
+          mask-composite: intersect;
+}
+.app-home .app-atlas-frame, .app-find-page .app-atlas-frame { --wc-feather: 26px; }
+
+/* The atlas is a faded print, not a screen map: little sepia, colour drained,
+   frame dissolved. *
+.app-home .app-atlas-frame, .app-find-page .app-atlas-frame {
+  position: relative;
+  background: #f2f2ee;
+}
+.app-home .app-atlas .leaflet-container,
+.app-find-page .app-atlas .leaflet-container { background: transparent; font-family: var(--wc-font-note); }
+.app-home .app-atlas .leaflet-tile-pane,
+.app-find-page .app-atlas .leaflet-tile-pane {
+  filter: sepia(.08) saturate(.48) contrast(.93) brightness(1.04);
+  opacity: .88;
+}
+.app-home .app-atlas .leaflet-control-attribution {
+  background: rgba(253, 253, 251, .85);
+  color: var(--wc-ink-faint);
+  font-family: var(--wc-font-note);
+  font-size: 10px;
+}
+.app-home .app-atlas-dot {
+  width: 7px; height: 7px;
+  border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+  background: var(--wc-sienna-deep);
+  box-shadow: 0 0 0 2px rgba(138, 75, 42, .15), 0 0 6px 1px rgba(138, 75, 42, .2);
+}
+.app-home .app-atlas-stops { fill: var(--wc-sienna-deep); opacity: .8; }
+
+/* ----------------------------------------------------- journeys (routes) */
+/* Food plates are drawn straight on the shared white sheet. The old
+   per-journey paper swatch is gone; colour lives in the food itself. */
+.app-home .app-route-art {
+  background: transparent;
+  transition: filter 450ms ease;
+}
+.app-home .app-card:hover .app-route-art { transform: none; filter: saturate(1.12); }
+.app-home .journey-food svg { filter: url("#wc-rough-soft") saturate(.9); }
+.app-home .app-journey-heading h2 s { color: var(--wc-ink-faint); text-decoration-color: var(--wc-sienna); }
+.app-home .app-route-dot { background: rgba(138, 75, 42, .45); border-radius: 2px; }
+.app-home .app-card:hover .app-trip-name { color: var(--td-accent, var(--wc-sienna-deep)); text-decoration: none; }
+
+/* ------------------------------------------- monument postcards (lists) -- */
+/* The paintings keep their colour; only the crop goes. A whisper of fading
+   ages every plate by the same few years. The paintings carry their own
+   paper inside the image; nothing is sprinkled over them. */
+.app-home .app-maglist-postcard-art { background: transparent; }
+.app-home .app-maglist-postcard-img {
+  filter: saturate(.87) sepia(.02) contrast(.96) brightness(1.02);
+  transition: filter 500ms ease, transform 500ms ease;
+}
+.app-home .app-maglist-postcard-link:is(:hover, :focus-visible) .app-maglist-postcard-img {
+  transform: none;
+  filter: saturate(1) sepia(.02) contrast(.99) brightness(1.02);
+}
+.app-home .app-maglist-postcard-dummy {
+  background: radial-gradient(ellipse at 50% 42%, rgba(150, 140, 120, .16), transparent 72%);
+}
+.app-home .app-maglist-title, .app-home .app-home-section-title { color: var(--wc-ink); }
+.app-home .app-maglist-view-all {
+  font-family: var(--wc-font-hand);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--wc-sienna);
+  border-bottom: 0;
+  padding-bottom: 3px;
+  background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+  opacity: .9;
+}
+.app-home .app-maglist-view-all:hover { opacity: 1; color: var(--wc-sienna-deep); }
+.app-home .app-maglist-postcard-name { color: var(--wc-ink); }
+.app-home .app-maglist-postcard-link:hover .app-maglist-postcard-name { color: var(--wc-sienna-deep); }
+.app-home .app-maglist-postcard-link:focus-visible { outline-color: var(--wc-sienna); border-radius: 2px; }
+
+/* ------------------------------------------------------- city postcards -- */
+/* No per-city ground at all: every drawing is inked straight onto the
+   one shared white sheet, with a wet wobble. */
+.app-home .app-city-postcard-art,
+.app-find-page .app-city-postcard-art {
+  background: transparent;
+}
+.app-home .app-city-postcard-art .place-drawing,
+.app-find-page .app-city-postcard-art .place-drawing {
+  filter: url("#wc-rough") saturate(.9);
+  opacity: .94;
+}
+.app-home .app-city-postcard .place-native-name,
+.app-find-page .app-city-postcard .place-native-name { color: var(--td-muted, var(--wc-ink-faint)); opacity: .55; }
+.app-home .app-city-postcard-name, .app-find-page .app-city-postcard-name { color: var(--wc-ink); }
+.app-home .app-city-postcard-link:hover .app-city-postcard-name,
+.app-find-page .app-city-postcard-link:hover .app-city-postcard-name { color: var(--td-accent, var(--wc-sienna-deep)); }
+
+/* Controls are pencilled, not boxed. */
+.app-home .journal-select-trigger,
+.app-find-page .journal-select-trigger {
+  font-size: 21px;
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, var(--wc-hairline) 18%, var(--wc-hairline) 82%, transparent) 1;
+  color: var(--wc-ink);
+}
+.app-home .journal-select-trigger:hover, .app-home .journal-select-trigger[aria-expanded="true"],
+.app-find-page .journal-select-trigger:hover, .app-find-page .journal-select-trigger[aria-expanded="true"] {
+  color: var(--wc-sienna-deep);
+  border-image: linear-gradient(90deg, transparent, var(--wc-sienna) 18%, var(--wc-sienna) 82%, transparent) 1;
+}
+.app-home .journal-select-trigger:focus-visible,
+.app-find-page .journal-select-trigger:focus-visible { outline-color: var(--wc-sienna); }
+.app-home .journal-select-options,
+.app-find-page .journal-select-options {
+  border: 0;
+  border-radius: 3px;
+  background-color: #fdfdfa;
+  box-shadow: 0 14px 34px rgba(80, 64, 40, .2), 0 2px 8px rgba(80, 64, 40, .12);
+  scrollbar-color: #b3a284 transparent;
+}
+.app-home .journal-select-options li, .app-find-page .journal-select-options li { font-size: 18px; color: var(--wc-ink); }
+.app-home .journal-select-options li:is(:hover, [data-active="true"]),
+.app-find-page .journal-select-options li:is(:hover, [data-active="true"]) { background: rgba(160, 140, 100, .16); }
+.app-home .journal-select-options li[aria-selected="true"],
+.app-find-page .journal-select-options li[aria-selected="true"] { color: var(--wc-sienna-deep); }
+
+/* ------------------------------------------------------- brushstroke rules */
+/* Every horizontal rule on the page tapers at both ends, like a loaded
+   brush being lifted off the sheet. */
+.app-home .app-card,
+.app-home .app-city-collection,
+.app-home .app-city-group-heading,
+.app-find-page .app-city-group-heading,
+.app-home .app-backpacking-list li,
+.app-home .app-footer,
+.app-find-page .app-footer {
+  border-image: linear-gradient(90deg, transparent, var(--wc-hairline) 16%, var(--wc-hairline) 84%, transparent) 1;
+}
+.app-home .app-city-group:first-child .app-city-group-heading,
+.app-find-page .app-city-group:first-child .app-city-group-heading { border-image: none; }
+
+/* --------------------------------------------------------- notebook band -- */
+/* No coloured band: the field notes sit on the same white sheet as
+   everything else, separated only by hand-drawn rules. */
+.app-home .app-notebook-band { background: transparent; }
+.app-home .app-backpacking-list li::marker { color: var(--wc-sienna); }
+
+.app-home .app-collection-map summary:focus-visible { outline-color: var(--wc-sienna); }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-home .app-route-art, .app-home .app-maglist-postcard-img { transition: none; }
+}

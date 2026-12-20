@@ -12,6 +12,7 @@ import LocalEssentials from './components/LocalEssentials.jsx';
 import { CITY_LOCAL_NAMES } from './themes/cityIdentity.js';
 import PlaceAtmosphere from './components/PlaceAtmosphere.jsx';
 import './themes/cityThemes.css';
+import './handdrawn.css';
 
 const TripLeafletMap = lazy(() => import('./components/TripLeafletMap.jsx'));
 

@@ -1,0 +1,304 @@
+/* ==========================================================================
+   The hand-drawn system, applied to the whole site.
+   Structure, not tint: every straight rule becomes a wobbly ink line,
+   every hard box becomes a sketched frame, and no surface carries a
+   per-city coloured ground. One ink, one sienna, one white sheet —
+   home, index, city viewer and magazines alike.
+   The lines are tiled SVG strokes (260px, endpoints level so the join
+   is invisible); frames use the classic uneven-radius sketch outline.
+   ========================================================================== */
+
+:root {
+  --hd-ink: #38302a;
+  --hd-sienna: #8a4b2a;
+  --hd-line-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.1C28 2.9 52 5.2 78 4S126 2.9 154 4.2S214 5.1 258 4' fill='none' stroke='%2338302a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --hd-line-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.1C28 2.9 52 5.2 78 4S126 2.9 154 4.2S214 5.1 258 4' fill='none' stroke='%2338302a' stroke-opacity='.42' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --hd-line-sienna: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.1C28 2.9 52 5.2 78 4S126 2.9 154 4.2S214 5.1 258 4' fill='none' stroke='%238a4b2a' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E");
+  --hd-line-v-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 260' preserveAspectRatio='none'%3E%3Cpath d='M4.1 2C2.9 28 5.2 52 4 78S2.9 126 4.2 154S5.1 214 4 258' fill='none' stroke='%2338302a' stroke-opacity='.42' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --hd-sketch-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  --hd-sketch-radius-sm: 225px 14px 255px 14px / 14px 255px 14px 225px;
+  --hd-sketch-radius-lg: 34px 12px 30px 14px / 14px 30px 12px 34px;
+}
+
+/* ------------------------------------------------------ one white sheet -- */
+/* Defence in depth with getThemeStyle(): no route may resurrect a
+   per-city ground through these tokens. */
+body .app-route-art,
+body .app-city-postcard-art,
+body .app-notebook-band {
+  background: transparent !important;
+}
+body .td-root,
+body .td-topbar,
+body .td-map-column,
+body .td-detail-scroll,
+body .td-map-frame {
+  background-color: #fdfdfb !important;
+}
+
+/* --------------------------------------------------- hand-drawn rules -- */
+body .app-masthead,
+body .app-card,
+body .app-backpacking-list li,
+body .app-city-list-item,
+body .td-topbar,
+body .td-map-modal-header {
+  border-bottom: 0 !important;
+  background-image: var(--hd-line-faint) !important;
+  background-repeat: repeat-x !important;
+  background-position: left bottom !important;
+  background-size: 260px 7px !important;
+}
+body .app-card:last-child,
+body .app-backpacking-list li:last-child,
+body .app-city-list-item--last {
+  background-image: none !important;
+}
+
+body .app-section,
+body .app-index-block,
+body .app-city-collection,
+body .app-city-group-heading,
+body .app-footer,
+body .td-map-modal-footer,
+body .magazine-map-side-footer {
+  border-top: 0 !important;
+  background-image: var(--hd-line-faint) !important;
+  background-repeat: repeat-x !important;
+  background-position: left top !important;
+  background-size: 260px 7px !important;
+}
+body .app-city-group:first-child .app-city-group-heading {
+  background-image: none !important;
+}
+
+/* Ruled top and bottom, like a journal fact strip. */
+body .td-stay-facts {
+  border-block: 0 !important;
+  background-image: var(--hd-line-faint), var(--hd-line-faint) !important;
+  background-repeat: repeat-x, repeat-x !important;
+  background-position: left top, left bottom !important;
+  background-size: 260px 7px, 260px 7px !important;
+}
+
+/* The one vertical rule becomes a pencilled stroke. */
+body .td-divider {
+  width: 7px !important;
+  background-color: transparent !important;
+  background-image: var(--hd-line-v-faint) !important;
+  background-repeat: repeat-y !important;
+  background-position: center top !important;
+  background-size: 7px 260px !important;
+}
+
+/* Underlines are drawn, not ruled. */
+body .journal-select-trigger {
+  border-bottom: 0 !important;
+  border-image: none !important;
+  background-image: var(--hd-line-faint) !important;
+  background-repeat: repeat-x !important;
+  background-position: left bottom !important;
+  background-size: 260px 7px !important;
+}
+body .journal-select-trigger:hover,
+body .journal-select-trigger[aria-expanded="true"] {
+  background-image: var(--hd-line-sienna) !important;
+}
+body .app-maglist-view-all {
+  background-image: var(--hd-line-sienna) !important;
+  background-repeat: repeat-x !important;
+  background-position: left bottom !important;
+  background-size: 260px 6px !important;
+  padding-bottom: 6px !important;
+}
+
+/* ------------------------------------------------------ sketched frames -- */
+/* Hard rectangles become ink outlines with uneven corners. */
+body .journal-select-options,
+body .td-map-frame,
+body .td-map-modal,
+body .magazine-map-dialog,
+body .magazine-dummy-content {
+  border: 1.6px solid rgba(56, 48, 42, .55) !important;
+  border-radius: var(--hd-sketch-radius) !important;
+  box-shadow: 2px 3px 0 rgba(56, 48, 42, .08) !important;
+}
+/* Tall frames get a gentler wobble so corners sketch without scooping. */
+body .td-map-frame,
+body .td-map-modal,
+body .magazine-map-dialog {
+  border-radius: var(--hd-sketch-radius-lg) !important;
+}
+body .app-map-popup .leaflet-popup-content-wrapper,
+body .td-map-popup .leaflet-popup-content-wrapper,
+body .magazine-map-tooltip.leaflet-tooltip {
+  border: 1.4px solid rgba(56, 48, 42, .5) !important;
+  border-radius: var(--hd-sketch-radius-sm) !important;
+  box-shadow: 2px 3px 0 rgba(56, 48, 42, .07) !important;
+}
+body .app-map-popup-chip,
+body .td-map-widget,
+body .app-maglist-dummy-badge {
+  border: 1.4px solid rgba(56, 48, 42, .5) !important;
+  border-radius: var(--hd-sketch-radius-sm) !important;
+  background: transparent !important;
+}
+/* Round controls go slightly egg-shaped, like a circled annotation. */
+body .td-map-modal-close,
+body .td-map-modal-nav,
+body .magazine-map-nav-btn {
+  border: 1.5px solid rgba(56, 48, 42, .55) !important;
+  border-radius: 52% 48% 55% 45% / 48% 55% 45% 52% !important;
+  background: #fdfdfb !important;
+}
+
+/* ------------------------------------------------------ viewer type -- */
+/* The city viewer joins the journal: brush titles, hand-printed body,
+   cursive annotations — same hands as the homepage. */
+body .td-root {
+  --font-brand: var(--wc-font-brush, "Caveat Brush", cursive);
+  --font-body: var(--wc-font-note, "Patrick Hand", cursive);
+  --font-mono: var(--wc-font-hand, "Caveat", cursive);
+  font-family: var(--font-body) !important;
+}
+body .td-trip-title { letter-spacing: .01em !important; }
+body .td-city-title { letter-spacing: 0 !important; line-height: 1.02 !important; }
+body .td-trip-meta,
+body .td-trip-number {
+  font: 600 15px/1.3 var(--font-mono) !important;
+  letter-spacing: .02em !important;
+  text-transform: none !important;
+}
+body .td-stay-fact dt {
+  font: 600 15px/1.25 var(--font-mono) !important;
+  letter-spacing: .02em !important;
+  text-transform: none !important;
+}
+body .td-stay-fact dd { font-size: 26px !important; }
+body .td-journal-list { font-size: 15px !important; }
+body .td-map-modal-title,
+body .td-map-modal-city { font-family: var(--font-brand) !important; font-weight: 400 !important; }
+
+/* ------------------------------------------- the signpost footer -- */
+/* The city viewer's bottom navigation is a real object now: a painted
+   wooden route sign on two posts. The board carries cream place-name
+   plaques (the sliding tape), nailed arrow plaques for prev/next, and
+   a small STOP plate for the counter. Same DOM, same behaviour — the
+   dark digital tape bar is gone. */
+body .td-footer-tape {
+  position: relative !important;
+  height: 104px !important;
+  padding: 16px 22px 18px !important;
+  background-color: transparent !important;
+  background-image:
+    linear-gradient(90deg, #6b4d2e, #594026),
+    linear-gradient(90deg, #6b4d2e, #594026) !important;
+  background-repeat: no-repeat !important;
+  background-size: 15px 100%, 15px 100% !important;
+  background-position: left 9% top, right 9% top !important;
+}
+body .td-footer-tape::before {
+  content: "";
+  position: absolute;
+  inset: 13px 16px 15px;
+  z-index: 0;
+  background:
+    repeating-linear-gradient(93deg, rgba(61, 42, 24, .07) 0 2px, transparent 2px 17px),
+    repeating-linear-gradient(0deg, rgba(255, 238, 200, .04) 0 3px, transparent 3px 23px),
+    linear-gradient(180deg, #96754e, #84643f 48%, #735634);
+  border: 2px solid #4a3421;
+  border-radius: var(--hd-sketch-radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 210, .35),
+    inset 0 -4px 0 rgba(45, 30, 16, .22),
+    0 3px 0 rgba(56, 48, 42, .12);
+  transform: rotate(-.22deg);
+}
+body .td-footer-tape::after {
+  content: "";
+  position: absolute;
+  inset: 13px 16px 15px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 3px at 17px 17px, #2e2115 96%, transparent),
+    radial-gradient(circle 3px at calc(100% - 17px) 17px, #2e2115 96%, transparent),
+    radial-gradient(circle 3px at 17px calc(100% - 17px), #2e2115 96%, transparent),
+    radial-gradient(circle 3px at calc(100% - 17px) calc(100% - 17px), #2e2115 96%, transparent);
+  opacity: .8;
+}
+body .td-footer-tape > * { position: relative; z-index: 1; }
+body .td-footer-tape > .td-divider { display: none !important; }
+
+body .td-tape-fade-left { background: linear-gradient(to right, #84643f 35%, transparent) !important; }
+body .td-tape-fade-right { background: linear-gradient(to left, #84643f 35%, transparent) !important; }
+body .td-tape-track { gap: 10px; padding-inline: 6px; }
+
+/* Each city is a small painted place-name board nailed to the sign. */
+body .td-tape-city {
+  position: relative;
+  padding: 8px 13px 6px !important;
+  color: #38302a !important;
+  background: #f6f1e7;
+  border: 1.6px solid #4a3421;
+  border-radius: var(--hd-sketch-radius-sm);
+  box-shadow: 1px 2px 0 rgba(45, 30, 16, .28);
+  line-height: 1.15;
+}
+body .td-tape-city:nth-child(odd) { transform: rotate(-.7deg); }
+body .td-tape-city:nth-child(even) { transform: rotate(.6deg); }
+body .td-tape-city::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 55% 45% 50% 50%;
+  background: #4a3421;
+}
+
+/* Prev/next are painted arrow plaques; the counter is the STOP plate. */
+body .td-footer-controls { gap: .55rem !important; padding: 0 .3rem 0 1rem !important; }
+body .td-footer-tape .td-icon-btn-padded {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0 !important;
+  justify-content: center;
+  color: #38302a !important;
+  background: #f6f1e7 !important;
+  border: 1.8px solid #4a3421 !important;
+  border-radius: var(--hd-sketch-radius-sm) !important;
+  box-shadow: 1px 2px 0 rgba(45, 30, 16, .3);
+}
+body .td-footer-tape .td-icon-btn-padded:hover { background: #fff8e8 !important; transform: rotate(-1deg); }
+body .td-footer-counter {
+  min-width: 54px !important;
+  padding: 5px 8px 4px;
+  color: #38302a;
+  background: #f6f1e7;
+  border: 1.6px solid #4a3421;
+  border-radius: var(--hd-sketch-radius-sm);
+  box-shadow: 1px 2px 0 rgba(45, 30, 16, .28);
+  transform: rotate(.6deg);
+}
+body .td-footer-counter::before {
+  content: "STOP";
+  display: block;
+  font: 600 10px/1.1 var(--wc-font-hand, "Caveat", cursive);
+  letter-spacing: .18em;
+  color: var(--hd-sienna);
+}
+body .td-footer-counter-current { color: #38302a !important; }
+body .td-footer-counter-slash { color: rgba(56, 48, 42, .55) !important; }
+body .td-footer-counter-total { color: rgba(56, 48, 42, .72) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  body .td-footer-tape::before,
+  body .td-tape-city,
+  body .td-footer-counter,
+  body .td-footer-tape .td-icon-btn-padded:hover { transform: none !important; }
+}

@@ -55,7 +55,7 @@
   padding-block: 25px;
 }
 .app-route-art {
-  background: var(--food-paper);
+  background: transparent;
   border-radius: 2px;
   overflow: hidden;
   transition: transform 450ms ease;
@@ -168,7 +168,7 @@
   padding-top: 10px;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--td-paper);
+  background: transparent;
   /* Keep the full collection light: offscreen drawings need no layout or paint. */
   content-visibility: auto;
 }
@@ -191,7 +191,7 @@
 .app-city-postcard-name { display: block; margin-top: 11px; font: 400 19px/1.25 var(--font-brand); }
 .app-city-postcard-link:hover .app-city-postcard-name { color: var(--td-accent); }
 
-.app-notebook-band { background: #e8ebdf; margin-top: 12px; }
+.app-notebook-band { background: transparent; margin-top: 12px; }
 .app-home .app-backpacking-section { border: 0; padding-block: 56px 64px; gap: 44px; }
 .app-home .app-backpacking-list li::marker { color: #829277; }
 .app-home .app-footer { border-top: 0; }

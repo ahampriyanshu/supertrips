@@ -132,17 +132,22 @@ export function getCityTheme(city) {
   return { ...family, ...choice, ...palette, illustration: CITY_ILLUSTRATIONS[code], id: code || city?.state || 'traveller' };
 }
 
+/* One sheet for every place. A city's identity now lives in its
+   drawing, native lettering and scene motion — never in a bespoke
+   coloured ground. Paper, card, ink and UI accent are the shared
+   journal tokens everywhere; wash/secondary survive only as pigment
+   inside the artwork itself. */
 export function getThemeStyle(theme) {
   return {
-    '--td-paper': theme.paper,
-    '--td-card': theme.card,
-    '--td-ink': theme.ink,
-    '--td-accent': theme.accent,
-    '--td-muted': theme.muted,
-    '--td-soft-text': theme.muted,
-    '--td-border': `color-mix(in srgb, ${theme.ink} 18%, ${theme.paper})`,
-    '--td-border-strong': `color-mix(in srgb, ${theme.ink} 30%, ${theme.paper})`,
-    '--td-dark-line': `color-mix(in srgb, ${theme.paper} 30%, ${theme.ink})`,
+    '--td-paper': '#fdfdfb',
+    '--td-card': '#fdfdfb',
+    '--td-ink': '#38302a',
+    '--td-accent': '#8a4b2a',
+    '--td-muted': '#6d6252',
+    '--td-soft-text': '#6d6252',
+    '--td-border': 'rgba(56, 48, 42, .28)',
+    '--td-border-strong': 'rgba(56, 48, 42, .52)',
+    '--td-dark-line': 'rgba(56, 48, 42, .62)',
     '--place-wash': theme.wash,
     '--place-secondary': theme.secondary,
     '--place-duration': `${theme.duration}ms`,

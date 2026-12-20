@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import '../Magazine.css';
+import '../handdrawn.css';
 import { getMagazine } from '../data.js';
 import { navigateTo } from '../nav.js';
 
