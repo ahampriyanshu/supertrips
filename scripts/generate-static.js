@@ -5,7 +5,8 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
 
-import { CATEGORIES, CITIES, STATES, TRIPS } from '../src/data.js';
+import { CATEGORIES, CITIES, PERSONAL_TRIPS, STATES, TRIPS } from '../src/data.js';
+import { FOOD_NODES } from '../src/foodData.js';
 import { LEGACY_FIND_ROUTES } from '../src/findRoutes.js';
 import {
   FORTS,
@@ -24,7 +25,7 @@ const templatePath = path.join(distDir, 'index.html');
 
 const siteName = 'SuperTrips';
 const authorName = 'Priyanshu';
-const defaultDescription = 'My routes across India, city by city. Kept for memory, shared if you plan to backpack around India too.';
+const defaultDescription = '16 geographic routes across India, city by city. Pick a circuit and travel it in sequence.';
 const defaultImagePath = '/og-image.svg';
 
 function slugify(value) {
@@ -130,6 +131,39 @@ function buildRoutes() {
       description: `Browse ${Object.keys(CITIES).length} Indian cities by state, region, or travel style.`,
       priority: '0.9',
     },
+    {
+      // /food stays the cuisine-archive alias; the food graph lives at /eat.
+      path: '/eat',
+      type: 'food',
+      heading: 'Food',
+      title: 'Food | SuperTrips',
+      description: 'Indian food by region and family: dishes, their variants, and what is served with them, drawn as one connected graph.',
+      priority: '0.8',
+    },
+    {
+      path: '/activities',
+      type: 'activities',
+      heading: 'Activities',
+      title: 'Activities on the routes | SuperTrips',
+      description: 'What to see and do at every overnight stop on the 16 geographic routes, in travel order.',
+      priority: '0.8',
+    },
+    {
+      path: '/archives',
+      type: 'archives',
+      heading: 'Archives',
+      title: 'Archives | SuperTrips',
+      description: 'Forts, palaces, tombs, temples and the heritage archives, indexed in one place.',
+      priority: '0.8',
+    },
+    {
+      path: '/field-notes',
+      type: 'field-notes',
+      heading: 'Field notes',
+      title: 'Field notes | SuperTrips',
+      description: 'Backpacking notes on packing, staying, travelling and small hacks for the road.',
+      priority: '0.7',
+    },
   ];
 
   TRIPS.forEach((trip) => {
@@ -139,8 +173,20 @@ function buildRoutes() {
       heading: trip.name,
       trip,
       title: `${trip.name} | SuperTrips`,
-      description: `${trip.name}: ${trip.cities.length} stops including ${textList(trip.cities)}.`,
+      description: `${trip.name} (${trip.routeLabel}): a ${trip.daysLabel} route with ${trip.cities.length} stops including ${textList(trip.cities)}.`,
       priority: '0.8',
+    });
+  });
+
+  FOOD_NODES.forEach((food) => {
+    routes.push({
+      path: `/eat/${food.slug}`,
+      type: 'food-item',
+      heading: food.name,
+      food,
+      title: `${food.name} | Food | SuperTrips`,
+      description: food.blurb,
+      priority: '0.7',
     });
   });
 
@@ -633,6 +679,27 @@ async function main() {
     await Promise.all(routes.filter(route => route.type === 'trip').map(route =>
       writeRoute({ path: route.path.replace('/supertrips/', '/routes/') }, buildTripRedirect(route, siteUrl))
     ));
+    // The ten personal journeys are archive material now; their old public
+    // URLs (and /routes/ variants) send readers to the new route catalogue.
+    await Promise.all(PERSONAL_TRIPS.flatMap(trip => {
+      const slug = slugify(trip.name);
+      const home = { path: '/', title: 'SuperTrips', heading: 'SuperTrips' };
+      return [
+        writeRoute({ path: `/supertrips/${slug}` }, buildTripRedirect(home, siteUrl)),
+        writeRoute({ path: `/routes/${slug}` }, buildTripRedirect(home, siteUrl)),
+      ];
+    }));
+    // Trip URLs briefly used the full stop chain before geographic titles;
+    // keep those long slugs working as redirects to the titled URL.
+    await Promise.all(TRIPS.flatMap(trip => {
+      const chainSlug = slugify(trip.routeLabel);
+      const destination = { path: `/supertrips/${slugify(trip.name)}`, title: `${trip.name} | SuperTrips`, heading: trip.name };
+      if (chainSlug === slugify(trip.name)) return [];
+      return [
+        writeRoute({ path: `/supertrips/${chainSlug}` }, buildTripRedirect(destination, siteUrl)),
+        writeRoute({ path: `/routes/${chainSlug}` }, buildTripRedirect(destination, siteUrl)),
+      ];
+    }));
     await Promise.all(LEGACY_FIND_ROUTES.map(route =>
       writeRoute(route, buildFindRedirect(route.destination, siteUrl))
     ));

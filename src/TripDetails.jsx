@@ -131,7 +131,34 @@ function MapModal({
   );
 }
 
-function DetailColumn({ city, cityIndex, total, onOpenMap, motion }) {
+function RouteExtras({ trip, code }) {
+  if (!trip || !code) return null;
+  const groups = [
+    ['En route from here', (trip.enRoute || []).filter(extra => extra.after === code)],
+    ['Day trip from here', (trip.dayTrips || []).filter(extra => extra.from === code)],
+    ['Extension from here', (trip.extensions || []).filter(extra => extra.from === code)],
+  ].filter(([, items]) => items.length);
+  if (!groups.length) return null;
+  return (
+    <>
+      {groups.map(([label, items]) => (
+        <section key={label} className="td-journal-section" aria-label={label}>
+          <h2 className="td-section-label">{label}</h2>
+          <ul className="td-journal-list" role="list">
+            {items.map(extra => (
+              <li key={extra.code}>
+                <a href={`/cities/${extra.code}`} onClick={e => { e.preventDefault(); navigateTo(`/cities/${extra.code}`); }}>{extra.city}</a>
+                {extra.note ? ` — ${extra.note}` : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
+function DetailColumn({ city, cityIndex, total, onOpenMap, motion, trip }) {
   const [visible, setVisible] = useState(true);
   const [displayed, setDisplayed] = useState({ city, cityIndex });
   const scrollRef = useRef(null);
@@ -196,7 +223,7 @@ function DetailColumn({ city, cityIndex, total, onOpenMap, motion }) {
 
         {(c?.dur || data?.ideal_stay || data?.ideal_season) && (
           <dl className="td-stay-facts">
-            {c?.dur && <StayFact label="My stay" value={c.dur} />}
+            {c?.dur && <StayFact label="On this trip" value={c.dur} />}
             {data?.ideal_stay && <StayFact label="Ideal stay" value={data.ideal_stay} />}
             {data?.ideal_season && <StayFact label="Ideal time" value={fmt(data.ideal_season)} />}
           </dl>
@@ -224,12 +251,14 @@ function DetailColumn({ city, cityIndex, total, onOpenMap, motion }) {
 
         {notes.length > 0 && (
           <section className="td-journal-section" aria-labelledby="td-notes-heading">
-            <h2 id="td-notes-heading" className="td-section-label">My Notes</h2>
+            <h2 id="td-notes-heading" className="td-section-label">Notes</h2>
             <ul className="td-journal-list td-notes-list" role="list">
               {notes.map((note, i) => <li key={i}>{note}</li>)}
             </ul>
           </section>
         )}
+
+        <RouteExtras trip={trip} code={theme.id} />
 
         {!data && <div className="td-fallback">City {ci + 1} of {total}</div>}
       </div>
@@ -339,7 +368,7 @@ export default function TripDetails({ trip, index, initialCityIndex = 0, onBack,
   const activeCity = cities[currentIndex];
   const theme = getCityTheme(activeCity);
   const motion = usePlaceMotion();
-  const totalDuration = getTripDuration(cities);
+  const totalDuration = trip.daysLabel || getTripDuration(cities);
 
   const currentIndexRef = useRef(initialCityIndex);
   useEffect(() => { currentIndexRef.current = currentIndex; }, [currentIndex]);
@@ -507,7 +536,10 @@ export default function TripDetails({ trip, index, initialCityIndex = 0, onBack,
 
         <div className="td-title-block td-desktop-only">
           <div className="td-trip-title">{trip.name}</div>
-          <div className="td-trip-meta">{totalDuration} · {cities.length} stops · {trip.distanceKm.toLocaleString()} km</div>
+          {trip.routeLabel && <div className="td-trip-meta">{trip.routeLabel}</div>}
+          <div className="td-trip-meta">{totalDuration} · {cities.length} stops{trip.bestSeasonLabel ? ` · Best in ${trip.bestSeasonLabel.toLowerCase()}` : ''}</div>
+          {trip.checkBeforeTravel && <div className="td-trip-meta">Check current road, weather, altitude and permit conditions before travelling.</div>}
+          {(trip.notes || []).map((note, noteIndex) => <div key={noteIndex} className="td-trip-meta">{note}</div>)}
         </div>
 
         <button aria-label="Back to index" onClick={onBack} className="td-icon-btn td-mobile-back">
@@ -557,7 +589,7 @@ export default function TripDetails({ trip, index, initialCityIndex = 0, onBack,
           theme={theme}
           motionPaused={motion.paused}
         />
-        <DetailColumn city={activeCity} cityIndex={currentIndex} total={cities.length} motion={motion} onOpenMap={() => setMapOpen(true)} />
+        <DetailColumn city={activeCity} cityIndex={currentIndex} total={cities.length} motion={motion} trip={trip} onOpenMap={() => setMapOpen(true)} />
       </div>
 
       <FooterTape cities={cities} currentIndex={currentIndex} onPrev={() => advance(-1)} onNext={() => advance(1)} />

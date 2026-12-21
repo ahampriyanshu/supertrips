@@ -247,15 +247,35 @@ function Dabeli() {
   </>;
 }
 
-function Dosa() {
-  return <>
-    <Plate x={302} y={246} width={431} height={124} />
-    <Bowl x={409} y={180} width={95} height={33} filling="food-curry" />
-    <Bowl x={464} y={232} width={85} height={32} filling="food-cream"><path className="food-herb-line" d="m-13-4 9 4 12-6m-12 6 4 8" /></Bowl>
+function DosaCrepe({ variant = 'plain' }) {
+  if (variant === 'set') {
+    return <g>
+      {[0, 1, 2].map(i => <g key={i} transform={`translate(${i * 18} ${-i * 22})`}>
+        <ellipse className="food-bread" cx="255" cy="235" rx="118" ry="44" />
+        <ellipse className="food-cream" cx="248" cy="226" rx="92" ry="30" />
+        <path className="food-fine" d="M190 228q30-14 62-6m8 14q34-8 58 2" />
+      </g>)}
+    </g>;
+  }
+  const stretch = variant === 'paper' ? 'translate(-28 10) scale(1.18 .92)' : undefined;
+  return <g transform={stretch}>
     <path className="food-bread" d="M141 223Q250 182 371 126l48 61Q309 246 191 282Z" />
     <path className="food-toast" d="M155 233q102-29 210-90l22 28q-108 64-215 89Z" />
     <path className="food-fine" d="M151 223q28-6 44 19 16 28-4 40m-33-50q24-1 29 26m20-28 137-61m-123 79 127-61m-105 58 96-43M371 126q39 10 48 61" />
     <path className="food-cream-line" d="m200 223 16-6m17-6 25-11m16-8 21-11m21-9 24-13m-103 75 21-8m28-13 28-13" />
+    {variant === 'masala' && <path className="food-potato" d="M196 252q52-24 96-8 18 8 8 18-46 20-104 4-14-5 0-14Z" />}
+    {variant === 'rava' && Array.from({ length: 26 }, (_, i) => <ellipse className="food-pore" key={i} cx={185 + (i % 7) * 34} cy={195 + Math.floor(i / 7) * 20 - (i % 3) * 8} rx="4" ry="2.4" />)}
+    {variant === 'onion' && <path className="food-onion" d="m215 210 20-8m-6 22 22-9m12-24 18-8m-2 26 20-8m6-24 16-7m-70 52 18-6m40-4 18-7" />}
+    {variant === 'egg' && <g><ellipse className="food-egg-white" cx="272" cy="198" rx="62" ry="30" transform="rotate(-18 272 198)" /><circle className="food-egg-yolk" cx="282" cy="192" r="15" /></g>}
+  </g>;
+}
+
+function Dosa({ variant = 'plain' } = {}) {
+  return <>
+    <Plate x={302} y={246} width={431} height={124} />
+    <Bowl x={409} y={180} width={95} height={33} filling="food-curry" />
+    <Bowl x={464} y={232} width={85} height={32} filling="food-cream"><path className="food-herb-line" d="m-13-4 9 4 12-6m-12 6 4 8" /></Bowl>
+    <DosaCrepe variant={variant} />
     <g transform="translate(516 119)">
       <ellipse className="food-steel" cy="72" rx="45" ry="14" />
       <path className="food-steel" d="M-28 0l6 60q23 12 45 0L29 0Z" />
@@ -294,11 +314,279 @@ function MishtiDoi() {
   </>;
 }
 
+function IdliVada() {
+  return <>
+    <Plate x={300} y={250} width={430} height={118} />
+    <Bowl x={438} y={205} width={112} height={40} filling="food-curry" />
+    {[215, 300].map(x => <g key={x}><path className="food-steamed-rice" d={`M${x - 52} 238q-6-44 52-46 56 2 52 46-52 18-104 0Z`} /><path className="food-fine" d={`M${x - 30} 218q28-12 58-2`} /></g>)}
+    <g transform="translate(355 248)"><path className="food-toast" d="M-42 0a42 30 0 1 0 84 0a42 30 0 1 0-84 0Zm30 0a12 9 0 1 0 24 0a12 9 0 1 0-24 0Z" fill="#bd8851" /><path className="food-herb-line" d="m-22-12 8 4m24-8 6 5" /></g>
+    <Steam x={258} y={150} />
+  </>;
+}
+
+function BreadsBasket() {
+  return <>
+    <path className="food-cloth" d="m120 250 300-60 110 100-300 50Z" />
+    <ellipse className="food-shadow" cx="310" cy="285" rx="165" ry="22" />
+    {[0, 1, 2].map(i => <g key={i} transform={`translate(${i * 14} ${-i * 16}) rotate(${-6 + i * 6} 300 245)`}>
+      <ellipse className="food-bread" cx="300" cy="245" rx="138" ry="52" />
+      <path className="food-toast" d="M225 230q22-14 42-6l-14 12Zm105-4q24-6 38 8l-24 4Z" />
+      <path className="food-cream-line" d="m210 252q80-26 175-4" />
+    </g>)}
+    <path className="food-cream" d="m292 196 30-6 6 16-30 6Z" />
+    <Steam x={300} y={150} />
+  </>;
+}
+
+function ParathaStack() {
+  return <>
+    <Plate x={305} y={252} width={400} height={110} />
+    {[0, 1, 2].map(i => <g key={i} transform={`translate(${i * 8} ${-i * 18})`}>
+      <path className="food-bread" d="M190 240q60-46 120-40 84-4 112 34 10 24-22 36-92 28-180-2-40-10-30-28Z" />
+      <path className="food-toast" d="M232 226q18-12 36-4l-14 10Zm92 6q22-8 36 4l-20 8Z" />
+    </g>)}
+    <path className="food-cream" d="m296 190 28-6 6 15-28 6Z" />
+    <Bowl x={470} y={235} width={92} height={36} filling="food-cream" />
+    <Steam x={305} y={145} />
+  </>;
+}
+
+function DalBowl() {
+  return <>
+    <Plate x={320} y={258} width={380} height={100} />
+    <Bowl x={300} y={185} width={190} height={72} filling="food-dal">
+      <path className="food-cream-line" d="M-52-4q28-14 62-8 40 4 48 12-38 18-84 8-30-4-26-12Z" />
+      <circle className="food-tadka" cx="-28" cy="-4" r="5" /><circle className="food-tadka" cx="18" cy="-10" r="4.4" /><circle className="food-tadka" cx="44" cy="2" r="4" />
+      <path className="food-herb-line" d="m-12-12 10 6 12-8m-12 8 3 10" />
+    </Bowl>
+    <path className="food-bread" d="M430 260q60-34 104-14 20 12-2 30-48 26-102 6-12-10 0-22Z" />
+    <Steam x={300} y={140} />
+  </>;
+}
+
+function CurryBowl() {
+  return <>
+    <Plate x={320} y={258} width={380} height={100} />
+    <Bowl x={300} y={185} width={195} height={74} clay filling="food-curry">
+      <path className="food-vegetable" d="m-44-8 18-6 12 10-18 8Zm28 12 20-8 14 8-20 9Zm52-14 16 4-8 12-16-6Z" />
+      <path className="food-herb-line" d="m-8-14 11 6 12-8" />
+    </Bowl>
+    <Bowl x={468} y={238} width={100} height={36} filling="food-steamed-rice" />
+    <Steam x={300} y={138} />
+  </>;
+}
+
+function Thali() {
+  const bowls = [[225, 190, 'food-dal'], [305, 175, 'food-curry'], [385, 190, 'food-cream'], [265, 245, 'food-vegetable'], [350, 245, 'food-brown-curry']];
+  return <>
+    <ellipse className="food-shadow" cx="320" cy="278" rx="205" ry="30" />
+    <ellipse className="food-steel" cx="320" cy="235" rx="205" ry="88" />
+    <ellipse className="food-tray-inset" cx="320" cy="232" rx="182" ry="72" />
+    {bowls.map(([x, y, filling]) => <Bowl key={`${x}-${y}`} x={x} y={y} width={78} height={30} filling={filling} />)}
+    <path className="food-bread" d="M452 225q44-26 76-8 14 12-6 24-38 18-72 0-8-8 2-16Z" />
+    <path className="food-steamed-rice" d="M138 250q10-24 38-24 30-2 40 20-40 18-78 4Z" />
+  </>;
+}
+
+function SnacksPlate() {
+  return <>
+    <path className="food-paper" d="m105 215 330-45 85 115-315 42Z" />
+    <path className="food-fine" d="m125 218 88 96m-60-100 84 96" />
+    <g transform="translate(255 235)"><path className="food-bread" d="M-58 30 0-48 58 30Q0 48-58 30Z" /><path className="food-toast" d="M-30 18 0-28 28 18Q0 30-30 18Z" /><path className="food-fine" d="M-48 28Q0 40 48 28" /></g>
+    {[360, 405, 385].map((x, i) => <path key={x} className="food-toast" fill="#bd8851" d={`M${x} ${225 + i * 22}q-18-4-16-20 6-14 22-10l18 12q2 14-14 20-8 2-10-2Z`} />)}
+    <Bowl x={470} y={205} width={88} height={34} filling="food-curry" />
+    <path className="food-herb-line" d="m205 285 14-6m42 10 12-5" />
+  </>;
+}
+
+function ChaatBowl() {
+  return <>
+    <Plate x={310} y={255} width={390} height={105} />
+    <path className="food-potato" d="M205 245q16-34 62-32l15 28q-34 28-70 14-12-4-7-10Z" />
+    <path className="food-potato" d="M285 238q22-30 60-20l10 26q-38 22-66 4-10-4-4-10Z" />
+    <path className="food-cream" d="M225 222q42-12 92 2-44 14-92-2Zm18 24q36-8 70 0-36 10-70 0Z" />
+    <path className="food-sev" d="m235 215 20 8m-12-12 6 14m42-8 16-8m-10 16 18 2" />
+    <circle className="food-pomegranate" cx="265" cy="218" r="4.5" /><circle className="food-pomegranate" cx="320" cy="228" r="4" />
+    <Bowl x={452} y={232} width={92} height={36} filling="food-curry"><Chickpeas /></Bowl>
+  </>;
+}
+
+function PaniPuriPlate() {
+  const puris = [[215, 225], [268, 205], [322, 228], [240, 258], [300, 256], [352, 205]];
+  return <>
+    <Plate x={290} y={252} width={360} height={105} />
+    {puris.map(([x, y]) => <g key={`${x}-${y}`}><circle className="food-bread" cx={x} cy={y} r="26" /><ellipse className="food-potato" cx={x} cy={y - 8} rx="13" ry="7" /></g>)}
+    <Bowl x={475} y={215} width={125} height={52} filling="food-broth"><path className="food-herb-line" d="m-24-4 14 6 18-8m-18 8 4 10" /></Bowl>
+    <path className="food-fine" d="m452 158 44-26" />
+  </>;
+}
+
+function SweetsBox() {
+  return <>
+    <path className="food-shadow" d="m130 285 300-40 90 55-300 38Z" />
+    <path className="food-paper" d="m140 205 300-42 82 118-305 40Z" />
+    <path className="food-fine" d="m160 212 62 96m70-106 60 100m72-108 58 96" />
+    {[[215, 235], [285, 225], [355, 215], [250, 272], [325, 260], [400, 250]].map(([x, y], i) => i % 2
+      ? <path key={x} className="food-cream" d={`M${x - 24} ${y}l24-18 26 16-4 20-24 12-22-14Z`} />
+      : <circle key={x} className="food-dhokla" cx={x} cy={y} r="21" />)}
+    <path className="food-spice" d="m212 228 6 2m72-12 6 1m66-10 5 2m-112 52 6 1m72-10 5 2" />
+  </>;
+}
+
+function JalebiPlate() {
+  return <>
+    <Plate x={315} y={248} width={420} height={112} />
+    <Jalebi x={240} y={225} scale={1.25} rotation={-8} />
+    <Jalebi x={330} y={205} scale={1.1} rotation={14} />
+    <Jalebi x={300} y={260} scale={1.15} rotation={4} />
+    <Jalebi x={405} y={238} scale={.95} rotation={22} />
+    <path className="food-highlight" d="m205 270q24 8 44 0m120-8q22 8 42 0" />
+  </>;
+}
+
+function FishCurryPlate() {
+  return <>
+    <Plate x={310} y={255} width={420} height={110} />
+    <path className="food-steamed-rice" d="M150 255q14-30 55-30 44-2 58 24-54 26-113 6Z" />
+    <Bowl x={400} y={205} width={170} height={66} clay filling="food-curry">
+      <path className="food-fish" d="M-52-2q34-22 78-10l26-12-6 18 6 14-26-10q-42 14-78 0Z" />
+      <circle cx="28" cy="-12" r="2.6" fill="#4c3f31" stroke="none" />
+      <path className="food-herb-line" d="m-30 10 16-4m38 6 14-4" />
+    </Bowl>
+    <Steam x={400} y={150} />
+  </>;
+}
+
+function RicePlate() {
+  return <>
+    <BananaLeaf />
+    <path className="food-steamed-rice" d="M205 245q8-42 58-44 52 0 62 38-62 28-120 6Z" />
+    <path className="food-rice-detail" d="m230 222 8-2m14-8 7 2m16-2 7 2m-38 16 8 1m22-4 8 1" />
+    <Bowl x={420} y={210} width={120} height={46} filling="food-curry" />
+    <path className="food-vegetable" d="M155 262q28-10 48 2-24 14-48-2Zm350-18 18-6 10 10-18 6Z" />
+  </>;
+}
+
+function MomosBasket() {
+  const spots = [[225, 205], [285, 190], [345, 205], [255, 238], [320, 238]];
+  return <>
+    <ellipse className="food-shadow" cx="300" cy="280" rx="165" ry="22" />
+    <path className="food-wood" d="M150 230h300l-22 52H172Z" />
+    <path className="food-fine" d="M162 250h276M190 232l10 48m60-48 6 48m70-48-4 48m68-48-12 46" />
+    {spots.map(([x, y]) => <g key={`${x}-${y}`}><path className="food-dumpling" d={`M${x - 34} ${y + 14}q4-30 34-32 30 2 34 32-34 14-68 0Z`} /><path className="food-fine" d={`M${x - 14} ${y - 10}q14 8 28 0m-22 12q20 8 38 0`} /></g>)}
+    <Bowl x={488} y={235} width={88} height={34} filling="food-curry" />
+    <Steam x={300} y={135} />
+  </>;
+}
+
+function ThukpaBowl() {
+  return <>
+    <Bowl x={310} y={195} width={210} height={80} clay filling="food-broth">
+      <path className="food-noodle" d="M-70-6q28 14 52 2t46 0 44 4M-58 6q30 12 58 0t52 2" />
+      <path className="food-vegetable" d="m-34-14 14-4 8 10-14 6Zm52 16 14-5 10 8-14 6Z" />
+    </Bowl>
+    <path className="food-noodle" d="M330 120q-6 44 10 68m18-70q2 40 14 62" />
+    <path className="food-wood" d="M322 118l78-42m-62 52 84-34" strokeWidth="4" />
+    <Steam x={285} y={130} />
+  </>;
+}
+
+function ChaiCup() {
+  return <>
+    <Plate x={320} y={262} width={330} height={92} />
+    <Chai x={270} y={150} />
+    <g transform="translate(410 205)"><ellipse className="food-bread" rx="58" ry="34" /><path className="food-fine" d="M-38-8q36 14 76 0M-28 8q28 10 56 0" /><circle className="food-tadka" cx="-14" cy="-6" r="3" /><circle className="food-tadka" cx="16" cy="4" r="3" /></g>
+    <Steam x={345} y={110} />
+  </>;
+}
+
+function FilterCoffeeSet() {
+  return <>
+    <Plate x={320} y={264} width={330} height={90} />
+    <g transform="translate(300 150)">
+      <ellipse className="food-steel" cy="92" rx="86" ry="24" />
+      <path className="food-steel" d="M-62 66q62 34 124 0l-10 22q-52 22-104 0Z" />
+      <path className="food-steel" d="M-34 0l8 66q26 12 52 0L34 0Z" />
+      <ellipse className="food-tea" rx="34" ry="12" />
+      <path className="food-cream" d="M-20-2q18-10 38-2-20 8-38 2Z" />
+      <path className="food-fine" d="m-16 24 4 30m28-30-4 30" />
+    </g>
+    <path className="food-tea" d="M316 128q28-38 64-42" fill="none" strokeWidth="3" />
+    <Steam x={300} y={105} />
+  </>;
+}
+
+function BaatiPlate() {
+  return <>
+    <Plate x={310} y={252} width={400} height={110} />
+    <Baati x={225} y={235} scale={1.1} />
+    <Baati x={300} y={218} scale={1.2} />
+    <Baati x={365} y={242} scale={1.05} />
+    <Bowl x={468} y={225} width={105} height={42} filling="food-dal"><circle className="food-tadka" cx="-10" cy="-4" r="4" /></Bowl>
+    <path className="food-cream" d="m288 188 22-5 5 13-22 5Z" />
+  </>;
+}
+
+function PohaPlate() {
+  return <>
+    <Plate x={310} y={252} width={400} height={108} />
+    <path className="food-rice" d="M175 250q14-36 70-40l120 2q54 6 62 34-124 34-252 4Z" />
+    {Array.from({ length: 28 }, (_, i) => <ellipse key={i} className="food-cream" cx={205 + (i % 8) * 28} cy={228 + Math.floor(i / 8) * 12} rx="9" ry="3.6" transform={`rotate(${(i % 5) * 18 - 36} ${205 + (i % 8) * 28} ${228 + Math.floor(i / 8) * 12})`} />)}
+    {[230, 280, 335, 390].map(x => <ellipse key={x} className="food-peanut" cx={x} cy="232" rx="7" ry="4.4" />)}
+    <path className="food-sev" d="m250 210 18 8m-10-12 4 16m52-8 16-8m-8 18 18 4" />
+    <path className="food-banana" d="M438 225l34 18q-18 16-34 6-8-12 0-24Z" />
+  </>;
+}
+
+function PavPlate() {
+  return <>
+    <Plate x={310} y={255} width={410} height={108} />
+    <Bowl x={390} y={200} width={150} height={58} filling="food-curry">
+      <path className="food-vegetable" d="m-36-8 16-5 10 10-16 7Zm30 12 18-6 10 8-18 7Z" />
+      <path className="food-cream" d="m-8-16 22-5 5 12-22 5Z" />
+    </Bowl>
+    {[205, 258].map(x => <g key={x}><path className="food-bread" d={`M${x - 42} 252q-8-42 42-44 48 2 42 44-42 16-84 0Z`} /><path className="food-toast" d={`M${x - 28} 228q26-12 54-2`} /></g>)}
+    <Steam x={390} y={145} />
+  </>;
+}
+
+function DhoklaPlate() {
+  return <>
+    <Plate x={310} y={255} width={390} height={105} />
+    {[[225, 230], [292, 218], [358, 230], [260, 258], [328, 256]].map(([x, y], i) => <g key={x} transform={`rotate(${i % 2 ? 5 : -5} ${x} ${y})`}><path className="food-dhokla" d={`M${x - 30} ${y - 16}h60v32h-60Z`} /><path className="food-fine" d={`M${x - 22} ${y - 6}h44m-44 12h44`} /></g>)}
+    <g className="food-mustard"><circle cx="250" cy="205" r="2.4" /><circle cx="315" cy="198" r="2.2" /><circle cx="380" cy="208" r="2.4" /><circle cx="295" cy="240" r="2" /></g>
+    <path className="food-herb-line" d="m235 200 10 6 10-8m75 2 9 6 11-7" />
+  </>;
+}
+
 const dishes = {
   'bedai-jalebi': BedaiBreakfast, khandvi: Khandvi, 'kulcha-lassi': KulchaLassi,
   'appam-stew': AppamStew, gundruk: Gundruk, biryani: Biryani,
-  'puttu-kadala': PuttuKadala, dabeli: Dabeli, dosa: Dosa, 'mishti-doi': MishtiDoi,
+  'puttu-kadala': PuttuKadala, dabeli: Dabeli, 'mishti-doi': MishtiDoi,
+  dosa: () => <Dosa variant="plain" />,
+  'dosa-masala': () => <Dosa variant="masala" />,
+  'dosa-set': () => <Dosa variant="set" />,
+  'dosa-paper': () => <Dosa variant="paper" />,
+  'dosa-rava': () => <Dosa variant="rava" />,
+  'dosa-onion': () => <Dosa variant="onion" />,
+  'dosa-egg': () => <Dosa variant="egg" />,
+  'idli-vada': IdliVada, breads: BreadsBasket, paratha: ParathaStack,
+  dal: DalBowl, 'curry-bowl': CurryBowl, thali: Thali,
+  snacks: SnacksPlate, chaat: ChaatBowl, 'pani-puri': PaniPuriPlate,
+  sweets: SweetsBox, 'jalebi-sweets': JalebiPlate, 'fish-curry': FishCurryPlate,
+  'rice-plate': RicePlate, momos: MomosBasket, thukpa: ThukpaBowl,
+  chai: ChaiCup, 'filter-coffee': FilterCoffeeSet, 'baati-litti': BaatiPlate,
+  'poha-plate': PohaPlate, pav: PavPlate, dhokla: DhoklaPlate,
 };
+
+export function FoodIllustration({ illustration, label }) {
+  const Dish = dishes[illustration] || dishes.thali;
+  return <figure className="journey-food" data-dish={illustration}>
+    <svg viewBox="0 0 640 360" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={label}>
+      <Dish />
+    </svg>
+  </figure>;
+}
 
 export default function JourneyFood({ art }) {
   const Dish = dishes[art.dish];

@@ -1,5 +1,6 @@
-// Each cover comes from a food note at a stop on its journey.
-// These illustrations belong only to the homepage route collection.
+// Covers for the ten archived personal journeys, each from a food note at a
+// stop on its journey. Public trip cards now use city scenery instead; this
+// stays with the archive data.
 export const JOURNEY_FOOD = {
   'Braj, Kashi & Kalinga': { dish: 'bedai-jalebi', city: 'mathura', paper: '#f1e7d9', description: 'A breakfast plate of bedai and jalebi, with chai in a clay cup.' },
   'Mewar & Saurashtra': { dish: 'khandvi', city: 'ahmedabad-gandhinagar', paper: '#e8e8dc', description: 'Gujarati khandvi rolls on a rectangular steel tray, scattered with mustard seeds, coconut and curry leaves.' },

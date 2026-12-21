@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { CITIES, STATES, TRIPS } from '../src/data.js';
-import { JOURNEY_FOOD } from '../src/themes/journeyFood.js';
 import { CITY_ILLUSTRATIONS } from '../src/themes/cityIllustrations.js';
 import { CITY_LOCAL_NAMES } from '../src/themes/cityIdentity.js';
 
@@ -46,42 +45,51 @@ for (const tripPath of tripPaths) {
   assert.equal((html.match(/place-postcard--alive/g) || []).length, 1, `${tripPath}: only the active city thumbnail opts into motion`);
   assert.match(html, /class="scenery-weather scenery-weather--[a-z]+" aria-hidden="true" pointer-events="none"/, `${tripPath}: ambient motion is decorative and does not intercept clicks`);
 }
-assert.match(home, /class="app-hero"[\s\S]*?class="app-atlas"[\s\S]*?<\/section>/, 'Homepage hero includes the India city map');
-assert.equal((home.match(/class="app-atlas"/g) || []).length, 1, 'The homepage has one combined hero map');
-assert.doesNotMatch(home, /Every stop, on the map\.|Pick a dot\. See where it takes you\.|class="app-cities-map-section"/, 'The separate bottom map section is removed');
-assert.ok(home.indexOf('id="routes"') < home.indexOf('id="places"') && home.indexOf('id="places"') < home.indexOf('id="field-notes"'), 'City collection follows the routes and precedes field notes');
-assert.match(home, /id="home-group-by"/, 'Homepage offers a grouping selector');
-assert.match(home, /id="home-group-filter"/, 'Homepage offers a group filter');
-assert.doesNotMatch(home, /app-directory-section|Make it your own|Where to next\?|Places, state by state\./, 'The redundant directory and state-only introduction are removed');
-assert.equal((home.match(/class="app-city-postcard"/g) || []).length, Object.keys(CITIES).length, 'Every city has artwork in the homepage collection');
-for (const [card] of home.matchAll(/<li class="app-city-postcard"[\s\S]*?<\/li>/g)) {
+// Routes-only homepage: no all-India map, no city postcards, no monument
+// lists, no field notes — each of those lives on its own page.
+assert.doesNotMatch(home, /class="app-atlas"/, 'Homepage hero has no all-India map; maps live on Find and trip pages');
+assert.equal((home.match(/class="app-city-postcard"/g) || []).length, 0, 'Homepage carries no city postcards; the collection lives on Find');
+assert.doesNotMatch(home, /id="places"|id="field-notes"|id="monographs"|id="home-group-by"/, 'Homepage carries no city collection, archives or field-notes sections');
+for (const href of ['"/archives"', '"/field-notes"', '"/find"', '"/eat"', '"/activities"']) {
+  assert.ok(home.includes(`href=${href}`), `Homepage masthead links to ${href}`);
+}
+const archives = await readFile(new URL('../dist/archives/index.html', import.meta.url), 'utf8');
+assert.match(archives, /<h1>Archives<\/h1>/, 'Archives index page exists');
+assert.match(archives, /id="monographs"/, 'Archive volumes render on the archives page, keeping the old anchor');
+const fieldNotes = await readFile(new URL('../dist/field-notes/index.html', import.meta.url), 'utf8');
+assert.match(fieldNotes, /Backpacking 101/, 'Field notes page carries the backpacking notes');
+// The city collection artwork checks now run against Find, its only home.
+assert.equal((directory.match(/class="app-city-postcard"/g) || []).length, Object.keys(CITIES).length, 'Every city has artwork in the Find collection');
+for (const [card] of directory.matchAll(/<li class="app-city-postcard"[\s\S]*?<\/li>/g)) {
   const code = card.match(/href="\/cities\/([^"]+)"/)?.[1];
-  assert.ok(CITIES[code], 'Each homepage postcard links to its city');
+  assert.ok(CITIES[code], 'Each Find postcard links to its city');
   const localName = CITY_LOCAL_NAMES[code];
-  assert.ok(card.includes(`lang="${localName.lang}" dir="${localName.dir}">${localName.text}</span>`), `${code}: homepage uses its local name, language and direction`);
-  assert.doesNotMatch(card, /class="place-tags"/, `${code}: homepage thumbnails have no icon tags`);
+  assert.ok(card.includes(`lang="${localName.lang}" dir="${localName.dir}">${localName.text}</span>`), `${code}: Find uses its local name, language and direction`);
+  assert.doesNotMatch(card, /class="place-tags"/, `${code}: Find thumbnails have no icon tags`);
   assert.ok(card.indexOf('class="place-native-name"') < card.indexOf('<figure'), `${code}: local lettering above the image`);
   assert.doesNotMatch(card, /<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<a\b/, `${code}: city and category links are independent`);
 }
 for (const state of Object.values(STATES)) {
-  const group = home.split(`aria-labelledby="home-state-${state.slug}"`)[1]?.split('</section>')[0];
-  assert.ok(group, `${state.label}: homepage has a state group`);
+  const group = directory.split(`aria-labelledby="find-state-${state.slug}"`)[1]?.split('</section>')[0];
+  assert.ok(group, `${state.label}: Find has a state group`);
   for (const code of state.cities) assert.ok(group.includes(`href="/cities/${code}"`), `${code}: linked under its state`);
 }
-assert.equal((home.match(/class="app-route-art"/g) || []).length, 10, 'Every journey has an illustrated cover');
-assert.deepEqual(Object.keys(JOURNEY_FOOD).sort(), TRIPS.map(trip => trip.name).sort(), 'Every journey has an explicit food cover');
-assert.equal(new Set(Object.values(JOURNEY_FOOD).map(art => art.dish)).size, 10, 'The ten journeys have distinct food illustrations');
-const foodCovers = [...home.matchAll(/<figure class="journey-food"[\s\S]*?<\/figure>/g)];
-assert.equal(foodCovers.length, 10, 'All ten food illustrations render on the homepage');
+assert.equal((home.match(/class="app-route-art"/g) || []).length, TRIPS.length, 'Every public trip has an illustrated cover');
+assert.doesNotMatch(home, /class="journey-food"/, 'Personal-journey food covers are no longer public trip covers');
+const routeCards = home.split('class="app-card"').slice(1);
+assert.equal(routeCards.length, TRIPS.length, 'Every public trip renders one homepage card');
 for (const [index, trip] of TRIPS.entries()) {
-  const art = JOURNEY_FOOD[trip.name];
-  assert.ok(trip.cities.some(city => city.code === art.city), `${trip.name}: its food comes from a stop on the route`);
-  assert.ok(foodCovers[index][0].includes(`data-dish="${art.dish}"`), `${trip.name}: the correct food illustration renders`);
-  assert.match(foodCovers[index][0], /role="img" aria-label="[^"]+"/, `${trip.name}: food art has a description`);
-  assert.doesNotMatch(foodCovers[index][0], /NaN|undefined|place-postcard|<figcaption|<text[\s>]/, `${trip.name}: food art has no scenery, captions or invalid geometry`);
+  assert.ok(trip.cities.some(city => city.code === trip.cover), `${trip.name}: its cover is a stop on the route`);
+  const { kind } = CITY_ILLUSTRATIONS[trip.cover];
+  if (!['delhi', 'jaipur'].includes(kind)) {
+    assert.ok(routeCards[index].includes(`data-subject="${kind}"`), `${trip.name}: the cover city scene renders on its card`);
+  } else {
+    assert.ok(routeCards[index].includes('place-postcard'), `${trip.name}: the cover landmark scene renders on its card`);
+  }
+  assert.doesNotMatch(routeCards[index], /NaN|undefined/, `${trip.name}: card has no invalid geometry`);
 }
 for (const figure of home.matchAll(/<figure class="place-postcard[\s\S]*?<\/figure>/g)) {
   assert.doesNotMatch(figure[0], /<figcaption|<text[\s>]/, 'Homepage artwork has no visible captions or labels');
 }
 assert.doesNotMatch(home, /Pause motion|Pause animations|Resume animations/, 'Homepage has no motion control');
-console.log('Artwork: all 128 cities and the homepage render their scenes; captions and motion controls are absent.');
+console.log(`Artwork: all ${Object.keys(CITIES).length} cities and the homepage render their scenes; captions and motion controls are absent.`);

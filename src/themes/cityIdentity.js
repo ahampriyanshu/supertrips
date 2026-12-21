@@ -15,7 +15,7 @@ names('hi', {
   khajuraho: 'खजुराहो', prayagraj: 'प्रयागराज', ayodhya: 'अयोध्या', lucknow: 'लखनऊ',
   'bodh-gaya': 'बोधगया', deoghar: 'देवघर', gwalior: 'ग्वालियर', bhopal: 'भोपाल',
   dalhousie: 'डलहौज़ी', 'dharamshala-mcleod-ganj': 'धर्मशाला · मैक्लोडगंज', bir: 'बीड़', patna: 'पटना',
-  itanagar: 'ईटानगर',
+  itanagar: 'ईटानगर', dirang: 'दिरांग',
 });
 names('raj', {
   jaipur: 'जयपुर', chittorgarh: 'चित्तौड़गढ़', udaipur: 'उदयपुर', kumbhalgarh: 'कुम्भलगढ़',

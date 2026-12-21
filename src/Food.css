@@ -1,0 +1,151 @@
+/* Food graph pages. Journal styling only: paper, ink, one accent. */
+.food-map-figure {
+  width: min(1120px, calc(100% - 96px));
+  margin: 8px auto 10px;
+}
+.food-map-figure figcaption {
+  color: var(--color-muted);
+  font-size: 13px;
+  margin-top: 10px;
+  max-width: 640px;
+}
+.food-graph-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  background: #fff;
+}
+.food-graph { display: block; width: 100%; height: auto; }
+.food-map-svg { min-width: 1080px; }
+.food-graph--ego { min-width: 620px; }
+.food-graph-region { font: 400 21px var(--wc-font-brush, var(--font-brand)); fill: var(--color-text); }
+.food-graph-family { font: 400 13.5px var(--wc-font-brush, var(--font-brand)); fill: var(--color-text); }
+.food-graph-band { fill: #f7f2e6; opacity: .55; }
+.food-graph-label { font-family: var(--wc-font-note, var(--font-body)); font-size: 12.5px; fill: var(--color-text); }
+.food-graph-dot { fill: #fff; stroke: var(--color-accent, #8a4b2a); stroke-width: 1.6; }
+.food-graph-dot--active { fill: var(--color-accent, #8a4b2a); }
+.food-map-svg a:hover .food-graph-label, .food-map-svg a:focus-visible .food-graph-label { text-decoration: underline; }
+.food-map-svg a:hover .food-graph-dot { fill: var(--color-accent, #8a4b2a); }
+.food-graph-group { font-family: var(--wc-font-note, var(--font-body)); font-size: 11px; font-weight: 600; fill: var(--color-muted); }
+.food-node { cursor: pointer; transition: opacity 160ms ease; }
+.food-node rect { fill: #fff; stroke: #8d8271; stroke-width: 1.2; }
+.food-node text { font-family: var(--wc-font-note, var(--font-body)); font-size: 12.5px; fill: var(--color-text); pointer-events: none; }
+.food-node--variant rect { fill: #f6f0e2; }
+.food-node--variant text { font-size: 11px; }
+.food-node:hover rect, .food-node:focus-visible rect { stroke: var(--color-accent, #8a4b2a); stroke-width: 1.8; }
+.food-node--selected rect { fill: var(--color-accent, #8a4b2a); stroke: var(--color-accent, #8a4b2a); }
+.food-node--selected text { fill: #fff; font-weight: 600; }
+.food-graph-edge { fill: none; stroke: #c3b6a0; stroke-width: 1.2; }
+.food-graph-edge--variant { stroke: #ab9c83; }
+.food-graph-edge--pairs { stroke: #718257; stroke-width: 1.7; }
+.food-graph-edge--related { stroke: var(--color-accent, #8a4b2a); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.food-graph-edge--active { opacity: .9; }
+
+.food-map-wrap { position: relative; }
+.food-map-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+  margin-bottom: 10px; font-size: 13.5px; color: var(--color-muted);
+}
+.food-map-zoom { display: flex; align-items: center; gap: 6px; }
+.food-map-zoom button {
+  font: inherit; color: var(--color-text); background: #f6f0e2;
+  border: 1px solid var(--color-border); border-radius: 999px;
+  padding: 3px 12px; cursor: pointer;
+}
+.food-map-zoom button:disabled { opacity: .45; cursor: default; }
+.food-map-zoom button:not(:disabled):hover { border-color: var(--color-accent, #8a4b2a); }
+.food-map-toolbar label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.food-map-hint { margin-left: auto; }
+.food-map-scroll { max-height: 820px; overflow: auto; cursor: grab; user-select: none; touch-action: pan-x pan-y; }
+.food-map-scroll.is-dragging { cursor: grabbing; }
+.food-map-tip {
+  position: absolute; top: 54px; right: 14px; width: 252px;
+  display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; align-items: center;
+  background: #fff; border: 1px solid var(--color-border); padding: 10px 12px;
+  pointer-events: none;
+}
+.food-map-tip .journey-food svg { width: 104px; }
+.food-map-tip strong { display: block; font: 400 19px/1.2 var(--wc-font-brush, var(--font-brand)); }
+.food-map-tip span { display: block; color: var(--color-muted); font-size: 12px; margin-top: 2px; }
+.food-map-tip-hint { font-size: 11.5px; }
+@media (max-width: 720px) {
+  .food-map-tip { display: none; }
+  .food-map-hint { margin-left: 0; }
+}
+
+.food-region {
+  width: min(1120px, calc(100% - 96px));
+  margin-inline: auto;
+  padding-block: 30px 6px;
+  border-top: 1px solid var(--color-border);
+}
+.food-region > h2 { font: 400 32px/1.15 var(--font-brand); margin: 0 0 6px; }
+.food-family { margin-top: 22px; }
+.food-family > h3 { font-size: 13px; color: var(--color-muted); margin: 0 0 10px; font-weight: 600; }
+.food-dish-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 36px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.food-dish-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: start; }
+.food-dish-thumb { display: block; }
+.food-dish-thumb .journey-food svg { width: 132px; }
+.food-dish-row h4 { margin: 0 0 4px; font: 400 19px/1.2 var(--font-brand); }
+.food-dish-row h4 a { color: inherit; text-decoration: none; }
+.food-dish-row h4 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.food-dish-row p { margin: 0; color: var(--color-muted); font-size: 13px; }
+.food-dish-row .food-dish-variants { margin-top: 5px; font-size: 12.5px; }
+.food-dish-variants a { color: inherit; }
+
+.food-crumb {
+  width: min(1120px, calc(100% - 96px));
+  margin: 26px auto 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.food-crumb a { color: inherit; }
+.food-item-head {
+  width: min(1120px, calc(100% - 96px));
+  margin: 18px auto 6px;
+  display: grid;
+  grid-template-columns: minmax(280px, 430px) minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+.food-item-art .journey-food svg { width: 100%; max-width: 430px; }
+.food-item-head h1 { font: 400 clamp(38px, 4.6vw, 58px)/1.05 var(--font-brand); margin: 4px 0 10px; }
+.food-aliases { color: var(--color-muted); font-size: 13px; margin: 0 0 10px; }
+.food-blurb { font-size: 15.5px; line-height: 1.55; max-width: 560px; }
+.food-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; margin: 20px 0 0; max-width: 560px; }
+.food-facts dt { font-size: 11px; color: var(--color-muted); margin-bottom: 2px; }
+.food-facts dd { margin: 0; font-size: 14px; }
+.food-facts a { color: inherit; }
+
+.food-links {
+  width: min(1120px, calc(100% - 96px));
+  margin-inline: auto;
+  padding-block: 18px;
+  border-top: 1px solid var(--color-border);
+}
+.food-links h2 { font: 400 24px/1.2 var(--font-brand); margin: 0 0 10px; }
+.food-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; max-width: 760px; }
+.food-links li { font-size: 14px; }
+.food-links li > span { color: var(--color-muted); margin-left: 8px; }
+.food-links a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.food-links li > span a { font-weight: 400; }
+.food-routes-intro { color: var(--color-muted); font-size: 13px; margin: 0 0 10px; }
+
+@media (max-width: 860px) {
+  .food-dish-list { grid-template-columns: minmax(0, 1fr); }
+  .food-item-head { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (max-width: 720px) {
+  .food-map-figure, .food-region, .food-crumb, .food-item-head, .food-links { width: calc(100% - 40px); }
+  .food-dish-row { grid-template-columns: 104px minmax(0, 1fr); }
+  .food-dish-thumb .journey-food svg { width: 104px; }
+}

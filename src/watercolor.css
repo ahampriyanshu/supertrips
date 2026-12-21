@@ -95,6 +95,45 @@ html { background: var(--wc-paper); }
 }
 .app-home ::selection, .app-find-page ::selection { background: #e5e1d8; color: var(--wc-ink); }
 
+/* Pages added later (food, archives, field notes, activities) join the
+   same hands; without this they fell back to Helvetica body text and real
+   monospace labels from the base theme. */
+.app-food-page,
+.app-archives-page,
+.app-field-notes-page,
+.app-linked-index {
+  --font-brand: var(--wc-font-brush);
+  --font-body: var(--wc-font-note);
+  --font-mono: var(--wc-font-hand);
+  --color-text: var(--wc-ink);
+  --color-accent: var(--wc-sienna);
+  --color-muted: var(--wc-ink-soft);
+  --color-border: var(--wc-hairline);
+  font-family: var(--wc-font-note);
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+.app-food-page .app-brand-name,
+.app-archives-page .app-brand-name,
+.app-field-notes-page .app-brand-name,
+.app-linked-index .app-brand-name { font-family: var(--wc-font-logo); }
+.app-food-page .app-brand-name em,
+.app-archives-page .app-brand-name em,
+.app-field-notes-page .app-brand-name em,
+.app-linked-index .app-brand-name em { color: var(--wc-sienna); font-style: italic; }
+.app-food-page .app-eyebrow,
+.app-archives-page .app-eyebrow,
+.app-field-notes-page .app-eyebrow,
+.app-linked-index .app-eyebrow {
+  font-family: var(--wc-font-hand);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .01em;
+  text-transform: none;
+  color: var(--wc-sienna);
+}
+
 /* Brush lettering, with the wet-paper wobble on headings. Caveat Brush has
    no italic, so emphasis stays upright and takes colour instead. */
 .app-home :is(h1, h2, h3),

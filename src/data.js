@@ -1,3 +1,8 @@
+import { PUBLIC_TRIP_DEFS } from './publicTrips.js';
+
+// The ten personal journeys below are source/archive material only (see
+// plan.md). The public catalogue is PUBLIC_TRIP_DEFS in publicTrips.js,
+// expanded into TRIPS after CITIES below.
 export const RAW_TRIPS = [
   {
     "name": "Braj, Kashi & Kalinga",
@@ -3597,6 +3602,39 @@ export const CITIES = {
       // "Inner Line Permit and Protected Area Permit both needed — bureaucracy is annoying but the destination earns it."
     // ]
   },
+  "dirang": {
+    "city": "Dirang",
+    "lat": 27.3547,
+    "lng": 92.2397,
+    "state": "arunachal_pradesh",
+    "region": "northeastern",
+    "category": [
+      "hill_station",
+      "in_transit"
+    ],
+    "must_visit": [
+      "Dirang Dzong",
+      "Thupsung Dhargye Ling Monastery",
+      "Sangti Valley",
+      "Dirang hot water spring"
+    ],
+    "must_try": [
+      "Thukpa at a local eatery",
+      "Momos with spicy chutney",
+      "Walk along the Dirang River in Old Dirang",
+      "Kiwi and apples from local orchards (in season)"
+    ],
+    "essentials": {
+      "hostels": null,
+      "app_cabs": null,
+      "metro": null,
+      "public_transport": null,
+      "taxis": true
+    },
+    "ideal_season": "post_monsoon",
+    "ideal_stay": "1-2 days",
+    "rating": 3
+  },
   "darjeeling": {
     "city": "Darjeeling",
     "lat": 27.03333,
@@ -6169,6 +6207,7 @@ export const CATEGORIES = {
       "dharamshala-mcleod-ganj",
       "digha",
       "dimapur",
+      "dirang",
       "goa",
       "gokarna",
       "gurugram",
@@ -6363,6 +6402,7 @@ export const CATEGORIES = {
       "coorg",
       "dalhousie",
       "darjeeling",
+      "dirang",
       "dharamshala-mcleod-ganj",
       "gangtok",
       "ghoom",
@@ -6564,6 +6604,7 @@ export const REGIONS = {
     "cities": [
       "dawki",
       "dimapur",
+      "dirang",
       "gangtok",
       "guwahati",
       "itanagar",
@@ -6706,6 +6747,7 @@ export const STATES = {
     "label": "Arunachal Pradesh",
     "slug": "arunachal-pradesh",
     "cities": [
+      "dirang",
       "itanagar",
       "tawang"
     ]
@@ -6990,7 +7032,9 @@ export const STATES = {
   }
 };
 
-export const TRIPS = RAW_TRIPS.map(trip => ({
+// Archive expansion of the ten personal journeys. Nothing public renders
+// these; they stay available as source material for city notes and routing.
+export const PERSONAL_TRIPS = RAW_TRIPS.map(trip => ({
   ...trip,
   cities: trip.cities.map(city => ({
     ...CITIES[city.code],
@@ -6998,6 +7042,72 @@ export const TRIPS = RAW_TRIPS.map(trip => ({
     dur: city.dur,
   })),
 }));
+
+function straightLineKm(a, b) {
+  const toRad = degrees => (degrees * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2
+    + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
+const SEASON_LABELS = {
+  winter: 'Winter',
+  summer: 'Summer',
+  monsoon: 'Monsoon',
+  post_monsoon: 'Post-monsoon',
+  year_round: 'Year round',
+};
+
+function expandPublicExtra(extra) {
+  return { ...extra, ...CITIES[extra.code], code: extra.code };
+}
+
+// The 16 public trips. `name` is the plain geographic title (e.g. "Golden
+// Triangle"); `routeLabel` keeps the full overnight chain visible everywhere
+// the title needs the exact sequence behind it.
+// `straightLineKm` sums map distances between consecutive stops; it is an
+// ordering sanity figure, not a road distance (see reports/route-leg-report.md).
+export const TRIPS = PUBLIC_TRIP_DEFS.map(def => {
+  const cities = def.stops.map(stop => ({
+    ...CITIES[stop.code],
+    code: stop.code,
+    nights: stop.nights,
+    dur: stop.nights === 0 ? 'Pass through' : `${stop.nights} night${stop.nights === 1 ? '' : 's'}`,
+  }));
+  const seasonCounts = {};
+  for (const city of cities) {
+    if (city.nights > 0) seasonCounts[city.ideal_season] = (seasonCounts[city.ideal_season] || 0) + 1;
+  }
+  const bestSeason = Object.entries(seasonCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
+  return {
+    id: def.id,
+    name: def.title,
+    routeLabel: cities.map(city => city.city).join(' → '),
+    cities,
+    start: cities[0].city,
+    end: cities[cities.length - 1].city,
+    days: def.days,
+    daysLabel: def.days[0] === def.days[1] ? `${def.days[0]} days` : `${def.days[0]}–${def.days[1]} days`,
+    totalNights: cities.reduce((sum, city) => sum + city.nights, 0),
+    bestSeason,
+    bestSeasonLabel: def.seasonNote || SEASON_LABELS[bestSeason] || bestSeason,
+    cover: def.cover,
+    notes: def.notes || [],
+    checkBeforeTravel: Boolean(def.checkBeforeTravel),
+    enRoute: (def.enRoute || []).map(expandPublicExtra),
+    dayTrips: (def.dayTrips || []).map(expandPublicExtra),
+    extensions: (def.extensions || []).map(expandPublicExtra),
+    straightLineKm: Math.round(cities.reduce(
+      (sum, city, index) => (index === 0 ? sum : sum + straightLineKm(cities[index - 1], city)),
+      0,
+    )),
+    distanceKm: null,
+  };
+});
+
+export const PUBLIC_TRIPS = TRIPS;
 
 export default TRIPS;
 

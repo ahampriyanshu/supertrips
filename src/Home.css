@@ -66,8 +66,9 @@
 .app-home .app-route-strip { margin-top: 12px; line-height: 1.9; }
 .app-home .app-card:hover .app-trip-name { color: var(--td-accent); }
 .app-home .app-card:hover .app-route-art { transform: translateY(-3px); }
-.app-route-art * { animation-play-state: paused !important; }
-.app-card:is(:hover, :focus-visible) .app-route-art * { animation-play-state: running !important; }
+/* Route thumbnails are static and always visible. The detail-page entrance
+   fade (place-arrive) must not run here, or pausing it hides the drawing. */
+.app-route-art .place-postcard { animation: none; }
 
 .app-city-collection {
   width: min(1120px, calc(100% - 96px));

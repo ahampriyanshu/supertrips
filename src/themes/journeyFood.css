@@ -55,6 +55,14 @@
 .journey-food .food-rice-detail { stroke: #cfc5a8; stroke-width: 1.6; }
 .journey-food .food-wood { fill: #c7a57e; stroke: #9b7d5b; stroke-width: 1.5; }
 .journey-food .food-woven-line { stroke: #8a9380; stroke-width: 1.3; stroke-opacity: .25; }
+.journey-food .food-egg-white { fill: #fdf6df; stroke: #c9b98d; stroke-width: 1.4; }
+.journey-food .food-egg-yolk { fill: #d9a84f; stroke: #b3853d; stroke-width: 1.2; }
+.journey-food .food-fish { fill: #c8b391; stroke: #94805f; stroke-width: 1.6; }
+.journey-food .food-noodle { fill: none; stroke: #e3d3a0; stroke-width: 3.4; }
+.journey-food .food-dumpling { fill: #f3ead3; stroke: #b3a37e; stroke-width: 1.6; }
+.journey-food .food-dhokla { fill: #ecd06a; stroke: #bd9f4a; stroke-width: 1.5; }
+.journey-food .food-dal { fill: #d9a854; stroke: none; }
+.journey-food .food-tadka { fill: #a65b50; stroke: #8a4a3f; stroke-width: 1; }
 .journey-food .food-steam { stroke: #8b8976; stroke-width: 2; opacity: .38; }
 .journey-food .food-steam path { animation: food-steam-rise 5s ease-in-out infinite; }
 .journey-food .food-steam path:nth-child(2) { animation-delay: -2.5s; }

@@ -70,6 +70,7 @@ export const CITY_ILLUSTRATIONS = {
   tinsukia: art('wetland', 'river', 'Tall grasses, a river boat and wetland birds around Tinsukia.', 'birds'),
   itanagar: art('brick-fort', 'forest-hills', 'Weathered brick gates and a small hilltop Buddhist pavilion in Itanagar.', 'pagoda'),
   tawang: art('monastery', 'snow', 'Tawang’s broad monastery complex above steep slopes, with prayer flags in the wind.', 'large-gompa'),
+  dirang: art('monastery', 'snow', 'Dirang’s hillside monastery and old dzong above the river valley, with prayer flags in the wind.', 'river'),
   darjeeling: art('toy-train', 'tea-mountains', 'Darjeeling’s small steam engine on a curved railway, with tea rows and high Himalayan peaks.', 'himalayan'),
   pelling: art('pelling-skywalk', 'forest-hills', 'Pelling’s golden, four-armed Chenrezig statue above a curved glass skywalk, a long stairway and wooded Himalayan slopes.'),
   gangtok: art('monastery', 'mountains', 'A Sikkim monastery’s painted eaves, prayer flags and a cable car above Gangtok.', 'cable-car'),

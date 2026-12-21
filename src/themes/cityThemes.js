@@ -74,7 +74,7 @@ assign('jaisalmer sam bikaner bhuj kutchh', 'desert');
 assign('srinagar gulmarg sonmarg baltal banihar-qazigund', 'snow');
 assign('wayanad wayanad-vyithri coorg chikkamagaluru shillong dawki vagamon palakkad shivamogga', 'forest');
 assign('darjeeling mirik kurseong ghoom kalimpong ooty munnar kodaikanal poombarai araku theni', 'hills');
-assign('leh kargil keylong tawang pelling gangtok dharamshala-mcleod-ganj bir', 'monastery');
+assign('leh kargil keylong tawang dirang pelling gangtok dharamshala-mcleod-ganj bir', 'monastery');
 assign('manali kullu dalhousie banihal-udhampur', 'hills', { palette: 'winter' });
 // Named landmark compositions belong to the city, never the whole state.
 assign('delhi', 'delhi');

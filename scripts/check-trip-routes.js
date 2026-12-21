@@ -10,7 +10,7 @@ const tripPaths = [...home.matchAll(/<a\b[^>]*href="(\/supertrips\/[^"#?]+)"/g)]
 
 assert.equal(tripPaths.length, TRIPS.length, 'Every journey card uses a supertrips URL');
 assert.equal(new Set(tripPaths).size, TRIPS.length, 'Every trip has a distinct URL');
-assert.equal(tripPaths[0], '/supertrips/braj-kashi-and-kalinga');
+assert.equal(tripPaths[0], '/supertrips/golden-triangle');
 assert.doesNotMatch(home, /\/routes\//, 'Homepage links and structured data use the new URLs');
 assert.doesNotMatch(sitemap, /\/routes\//, 'Legacy URLs are excluded from the sitemap');
 

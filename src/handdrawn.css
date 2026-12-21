@@ -71,6 +71,11 @@ body .magazine-map-side-footer {
 body .app-city-group:first-child .app-city-group-heading {
   background-image: none !important;
 }
+/* The homepage routes now sit directly under the masthead, which already
+   carries the ruled line; a second one at the section top only doubles it. */
+body .app-home .app-section {
+  background-image: none !important;
+}
 
 /* Ruled top and bottom, like a journal fact strip. */
 body .td-stay-facts {

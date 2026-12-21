@@ -268,6 +268,10 @@ export const CITY_INTRODUCTIONS = {
     "intro": "Tawang is a high-altitude town in western Arunachal Pradesh. Its large Buddhist monastery is closely associated with the Monpa community. Mountain passes and valleys shape routes through the surrounding region.",
     "wikipedia": "https://en.wikipedia.org/wiki/Tawang"
   },
+  "dirang": {
+    "intro": "Dirang is a town in the West Kameng district of Arunachal Pradesh. It stands on the mountain road towards Tawang, below Sela Pass. Travellers break the long road journey here, between Bomdila and the pass.",
+    "wikipedia": "https://en.wikipedia.org/wiki/Dirang"
+  },
   "darjeeling": {
     "intro": "Darjeeling occupies a ridge in the eastern Himalayan foothills. Tea estates and views towards Kangchenjunga are closely associated with the town. The Darjeeling Himalayan Railway links it with the plains.",
     "wikipedia": "https://en.wikipedia.org/wiki/Darjeeling"

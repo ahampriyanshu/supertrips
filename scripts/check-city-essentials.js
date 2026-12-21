@@ -27,9 +27,9 @@ const directory = await readFile(new URL('../dist/find/index.html', import.meta.
 for (const html of [home, directory]) {
   assert.doesNotMatch(html, /value="stay"|href="\/stay(?:[#/"?])|place to stay/, 'The directory has no stay filter or links');
 }
-const trip = await readFile(new URL('../dist/supertrips/braj-kashi-and-kalinga/index.html', import.meta.url), 'utf8');
+const trip = await readFile(new URL('../dist/supertrips/golden-triangle/index.html', import.meta.url), 'utf8');
 assert.match(trip, /Local essentials/, 'The section is also present on supertrip pages');
 assert.ok(!existsSync(new URL('../dist/stay', import.meta.url)), 'No stay page is generated');
 const sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
 assert.doesNotMatch(sitemap, /\/stay(?:\/|<)/, 'Stay is absent from the sitemap');
-console.log('Local essentials: all 128 cities, unknown/unavailable states, trip pages and removal of stay browsing pass.');
+console.log(`Local essentials: all ${Object.keys(CITIES).length} cities, unknown/unavailable states, trip pages and removal of stay browsing pass.`);

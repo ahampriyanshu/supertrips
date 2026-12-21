@@ -8,17 +8,16 @@ import { BACKPACKING_101, CITIES, TRIPS } from "./data.js";
 import { navigateTo } from "./nav.js";
 import RouteAtlas from "./components/RouteAtlas.jsx";
 import CityScenery from "./components/CityScenery.jsx";
-import JourneyFood from "./components/JourneyFood.jsx";
 import JournalSelect from "./components/JournalSelect.jsx";
 import BrandLogo from "./components/BrandLogo.jsx";
 import { getCityTheme, getThemeStyle } from "./themes/cityThemes.js";
 import { CITY_LOCAL_NAMES } from "./themes/cityIdentity.js";
-import { JOURNEY_FOOD } from "./themes/journeyFood.js";
 import { CITY_COLLECTION_VIEWS, getCityCollection } from "./cityCollection.js";
-import { getTripDuration } from "./tripDuration.js";
 
 import { getFindHref, getFindSelection, getLegacyFindHref } from "./findRoutes.js";
 import MagazinePage from "./components/MagazinePage.jsx";
+import { FoodHome, FoodItem } from "./components/FoodPages.jsx";
+import { FOOD_BY_SLUG } from "./foodGraph.js";
 import { ADDITIONAL_MONOGRAPH_SLUGS, MONOGRAPH_ALIASES, TEMPLE_CIRCUITS } from "./data.js";
 import HomeMagazineSections from "./components/HomeMagazineSections.jsx";
 
@@ -39,13 +38,6 @@ function WatercolorDefs() {
     </svg>
   );
 }
-
-const journeyCities = TRIPS.flatMap(trip => trip.cities);
-const journeyStats = [
-  [TRIPS.length, 'journeys'],
-  [new Set(journeyCities.map(city => city.state)).size, 'states & UTs'],
-  [new Set(journeyCities.map(city => city.code)).size, 'cities'],
-];
 
 function slugify(value) {
   return value
@@ -111,6 +103,23 @@ function parseRoute(pathname) {
   }
   if (parts.length === 1 && parts[0] === "find") {
     return { name: "find", path: "/find" };
+  }
+  // Food lives at /eat because /food is the long-standing alias for the
+  // cuisine archive. Every item in the food graph has its own page.
+  if (parts.length === 1 && parts[0] === "eat") {
+    return { name: "food", path: "/eat" };
+  }
+  if (parts.length === 2 && parts[0] === "eat") {
+    return { name: "food-item", path: pathname, value: parts[1] };
+  }
+  if (parts.length === 1 && parts[0] === "activities") {
+    return { name: "activities", path: "/activities" };
+  }
+  if (parts.length === 1 && parts[0] === "archives") {
+    return { name: "archives", path: "/archives" };
+  }
+  if (parts.length === 1 && parts[0] === "field-notes") {
+    return { name: "field-notes", path: "/field-notes" };
   }
   const redirect = getLegacyFindHref(pathname);
   if (redirect) return { name: "find", path: pathname, redirect };
@@ -261,18 +270,18 @@ function Link({ href, state, className, children, ...props }) {
 function TripCard({ trip, index, previewCount = 8 }) {
   const preview = trip.cities.slice(0, previewCount);
   const extra = trip.cities.length - preview.length;
-  const food = JOURNEY_FOOD[trip.name];
-  const theme = getCityTheme(CITIES[food.city]);
+  const coverCity = CITIES[trip.cover] || trip.cities[0];
+  const theme = getCityTheme(coverCity);
 
   return (
-    <Link href={getTripHref(index)} className="app-card" style={{ ...getThemeStyle(theme), '--food-paper': food.paper }}>
-      <div className="app-route-art" aria-hidden="true"><JourneyFood art={food} /></div>
+    <Link href={getTripHref(index)} className="app-card" style={getThemeStyle(theme)}>
+      <div className="app-route-art" aria-hidden="true"><CityScenery theme={theme} /></div>
       <div className="app-card-body">
         <div className="app-card-header">
           <div className="app-trip-name-wrap">
             <h3 className="app-trip-name">{trip.name}</h3>
             <div className="app-trip-meta">
-              {getTripDuration(trip.cities)} <span aria-hidden="true">·</span> {trip.cities.length} stops <span aria-hidden="true">·</span> {trip.distanceKm.toLocaleString('en-IN')} km
+              {trip.daysLabel} <span aria-hidden="true">·</span> {trip.cities.length} stops <span aria-hidden="true">·</span> Best in {trip.bestSeasonLabel.toLowerCase()}
             </div>
           </div>
         </div>
@@ -299,36 +308,20 @@ function Masthead() {
   return (
     <header className="app-masthead">
       <Link href="/" className="app-wordmark" aria-label="SuperTrips home"><BrandLogo /></Link>
-      <span className="app-masthead-note">A personal travel journal</span>
+      <span className="app-masthead-note">16 routes across India</span>
       <nav className="app-nav" aria-label="Main navigation">
         <Link href="/#routes">Routes</Link>
         <Link href="/forts">Forts</Link>
         <Link href="/palaces">Palaces</Link>
         <Link href="/tombs">Tombs</Link>
         <Link href="/temples">Temples</Link>
-        <Link href="/#monographs">Archives</Link>
+        <Link href="/archives">Archives</Link>
         <Link href="/find">Find a city</Link>
-        <Link href="/#field-notes">Field notes</Link>
+        <Link href="/eat">Food</Link>
+        <Link href="/activities">Activities</Link>
+        <Link href="/field-notes">Field notes</Link>
       </nav>
     </header>
-  );
-}
-
-function HeroHeader() {
-  const isClientReady = useClientReady();
-  return (
-    <section className="app-hero" aria-labelledby="journal-title">
-      <div className="app-hero-inner">
-        <h1 id="journal-title" className="app-hero-title">
-          <BrandLogo showMark={false} />
-        </h1>
-        <p className="app-hero-sub">
-          My routes across India, city by city. Kept for the memories,
-          shared for anyone planning to backpack through it.
-        </p>
-      </div>
-      <RouteAtlas interactive={isClientReady} mobilePageScroll />
-    </section>
   );
 }
 
@@ -372,6 +365,73 @@ function FindPage({ search, hash }) {
             <RouteAtlas interactive={mapOpen} />
           </details>
         </CityCollection>
+      </main>
+      <JournalFooter />
+    </div>
+  );
+}
+
+// Activities index, built from the same city records the trips link
+// together: every stop on a public route contributes its recorded
+// must-visit list, in route order. Food has its own graph (FoodPages.jsx).
+const LINKED_INDEXES = {
+  activities: { title: 'Activities', field: 'must_visit', intro: 'What to see and do at every overnight stop on the 16 routes, in travel order.' },
+};
+
+function LinkedIndexPage({ kind }) {
+  const { title, field, intro } = LINKED_INDEXES[kind];
+  return (
+    <div className="app-root app-linked-index">
+      <WatercolorDefs />
+      <Masthead />
+      <main>
+        <div className="app-page-title"><p className="app-eyebrow">On the 16 routes</p><h1>{title}</h1><p>{intro}</p></div>
+        {TRIPS.map((trip, tripIndex) => (
+          <section key={trip.id} className="app-linked-index-trip" aria-labelledby={`${kind}-${trip.id}`}>
+            <h2 id={`${kind}-${trip.id}`}><Link href={getTripHref(tripIndex)}>{trip.name}</Link></h2>
+            <p className="app-linked-index-meta">{trip.daysLabel} · {trip.routeLabel}</p>
+            <ul className="app-linked-index-cities">
+              {trip.cities.map(city => (
+                <li key={city.code}>
+                  <Link href={`/cities/${city.code}`}>{city.city}</Link>
+                  <ul>
+                    {(city[field] || []).slice(0, 4).map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </main>
+      <JournalFooter />
+    </div>
+  );
+}
+
+// The monument archives and field notes used to be homepage sections.
+// They keep their own pages now; the homepage is the 16 routes only.
+function ArchivesPage() {
+  return (
+    <div className="app-root app-archives-page">
+      <WatercolorDefs />
+      <Masthead />
+      <main>
+        <div className="app-page-title"><p className="app-eyebrow">Monuments & places</p><h1>Archives</h1></div>
+        <HomeMagazineSections />
+      </main>
+      <JournalFooter />
+    </div>
+  );
+}
+
+function FieldNotesPage() {
+  return (
+    <div className="app-root app-field-notes-page">
+      <WatercolorDefs />
+      <Masthead />
+      <main>
+        <div className="app-page-title"><p className="app-eyebrow">Before you go</p><h1>Field notes</h1></div>
+        <BackpackingSection />
       </main>
       <JournalFooter />
     </div>
@@ -519,6 +579,23 @@ export default function App({ initialPath, initialHash = "", initialState = null
     window.history.replaceState(window.history.state, "", `${getTripHref(index)}${window.location.search}${window.location.hash}`);
     window.dispatchEvent(new Event("popstate"));
   }, [route.name, route.path, route.value]);
+
+  // Sections that used to live on the homepage keep their old /# anchors
+  // working by landing on the page that holds them now.
+  useEffect(() => {
+    if (route.name !== "home" && route.name !== "supertrips") return;
+    const destinations = {
+      "#places": "/find",
+      "#field-notes": "/field-notes",
+      "#monographs": "/archives#monographs",
+      "#forts-palaces-tombs-caves": "/archives#forts-palaces-tombs-caves",
+      "#temple-tour": "/archives#temple-tour",
+    };
+    const destination = destinations[route.hash];
+    if (!destination) return;
+    window.history.replaceState(window.history.state, "", destination);
+    window.dispatchEvent(new Event("popstate"));
+  }, [route.name, route.hash]);
   const tripCardPreviewCount = 8;
 
   // Remember the home page scroll position so Back to Home returns
@@ -668,6 +745,41 @@ export default function App({ initialPath, initialHash = "", initialState = null
     return <FindPage search={route.search} hash={route.hash} />;
   }
 
+  if (route.name === "food") {
+    return (
+      <div className="app-root app-food-page">
+        <WatercolorDefs />
+        <Masthead />
+        <FoodHome />
+        <JournalFooter />
+      </div>
+    );
+  }
+
+  if (route.name === "food-item") {
+    if (!FOOD_BY_SLUG[route.value]) return <NotFoundPage />;
+    return (
+      <div className="app-root app-food-page">
+        <WatercolorDefs />
+        <Masthead />
+        <FoodItem slug={route.value} />
+        <JournalFooter />
+      </div>
+    );
+  }
+
+  if (route.name === "activities") {
+    return <LinkedIndexPage kind="activities" />;
+  }
+
+  if (route.name === "archives") {
+    return <ArchivesPage />;
+  }
+
+  if (route.name === "field-notes") {
+    return <FieldNotesPage />;
+  }
+
   if (route.name === "city") {
     return <CityPage cityCode={route.value} fromFind={route.state?.fromFind} />;
   }
@@ -679,18 +791,11 @@ export default function App({ initialPath, initialHash = "", initialState = null
   return (
     <div className="app-root app-home">
       <WatercolorDefs />
-      <HeroHeader />
+      <Masthead />
 
       <main>
-        <section id="routes" className="app-section" aria-labelledby="journeys-title">
-          <div className="app-journey-heading">
-            <h2 id="journeys-title"><s>Off</s> On the road</h2>
-            <ul className="app-journey-stats" aria-label="Journey collection in numbers">
-              {journeyStats.map(([count, label]) => (
-                <li key={label}><span>{count}</span>{' '}{label}</li>
-              ))}
-            </ul>
-          </div>
+        <h1 className="app-visually-hidden">SuperTrips — 16 routes across India</h1>
+        <section id="routes" className="app-section" aria-label="Routes">
           <div className="app-trip-list">
             {TRIPS.map((trip, i) => (
               <TripCard
@@ -702,13 +807,6 @@ export default function App({ initialPath, initialHash = "", initialState = null
             ))}
           </div>
         </section>
-
-        <HomeMagazineSections />
-
-        <CityCollection />
-
-        <BackpackingSection />
-
       </main>
 
       <JournalFooter />
